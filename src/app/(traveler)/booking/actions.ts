@@ -6,6 +6,7 @@ import {
   RESERVATION_WINDOW_MINUTES,
   MAX_CANCELLATIONS,
   CANCELLATION_COOLDOWN_HOURS,
+  MIN_BOOKING_DATE,
 } from '@/lib/constants';
 import { sendAdminNewBookingEmail } from '@/lib/email';
 
@@ -49,6 +50,9 @@ export async function createBooking(routeId: string, seatsRequested: number, tra
   if (!user) return { error: 'Not authenticated' };
 
   if (seatsRequested < 1) return { error: 'Must request at least 1 seat' };
+  if (travelDate && travelDate < MIN_BOOKING_DATE) {
+    return { error: 'Bookings open from 10 December 2026. Please select 10 December or later.' };
+  }
 
   const admin = createAdminClient();
 

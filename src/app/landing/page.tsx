@@ -1,8 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { SearchForm } from '@/app/(traveler)/search-form';
 import { LandingHeader } from './landing-header';
 import { LandingFooter } from './landing-footer';
-import { WaitlistFab } from './waitlist-fab';
+import { PartnerCarousel } from './partner-carousel';
+import { getPartnerOperators } from '@/app/operators/[id]/actions';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'ArriveLink - Stop Going From Park to Park',
@@ -10,7 +14,9 @@ export const metadata = {
     'ArriveLink shows you every transport company, verified prices, and real departure times before you leave your house.',
 };
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const operators = await getPartnerOperators();
+
   return (
     <div className="flex flex-col bg-white dark:bg-dark-bg">
       <LandingHeader />
@@ -48,34 +54,16 @@ export default function LandingPage() {
               Stop Going<br />
               Park to Park.
             </h1>
-            <p className="text-lg sm:text-xl text-white/70 font-body font-medium tracking-wide mb-10">
+            <p className="text-lg sm:text-xl text-white/70 font-body font-medium tracking-wide mb-16">
               Book with ArriveLink.
             </p>
 
-            {/* December launch CTA - replaces search form */}
-            <div className="relative bg-white/98 backdrop-blur border border-white/30 rounded-3xl p-8 sm:p-10 shadow-2xl max-w-2xl mx-auto text-center" style={{ zIndex: 20, isolation: 'isolate' }}>
-              <div className="inline-flex items-center gap-2 bg-emerald/10 rounded-full px-4 py-2 mb-5">
-                <span className="w-2 h-2 rounded-full bg-emerald animate-pulse" />
-                <span className="text-emerald text-sm font-body font-semibold">Coming 10 December 2026</span>
-              </div>
-              <h2 className="font-display text-2xl sm:text-3xl text-forest mb-3 leading-tight">
-                Booking opens soon.
-              </h2>
-              <p className="text-forest/60 font-body text-base mb-8 max-w-md mx-auto">
-                Be the first to book your December holiday travel. Join the waitlist and we will notify you the moment booking goes live.
-              </p>
-              <Link
-                href="/waitlist"
-                className="inline-flex items-center gap-2 px-8 py-4 bg-forest text-white rounded-2xl font-body font-bold text-lg hover:bg-pine transition-all shadow-lg hover:shadow-xl active:scale-[0.98]"
-              >
-                Join the Waitlist
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </Link>
+            {/* Search form card - isolated stacking context so calendar opens above trust chips */}
+            <div className="relative bg-white/98 backdrop-blur border border-white/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-left max-w-3xl mx-auto" style={{ zIndex: 20, isolation: 'isolate' }}>
+              <SearchForm forceLight />
             </div>
 
-            {/* Trust chips */}
+            {/* Trust chips - sit below the search card's stacking context */}
             <div className="mt-8" style={{ position: 'relative', zIndex: 5 }}>
               <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-body">
                 {['Verified prices', 'Real departure times', 'Terminal locations confirmed'].map((label) => (
@@ -206,12 +194,33 @@ export default function LandingPage() {
 
 
         {/* ════════════════════════════════════════════════════════════════
-            PARTNER CARRIERS CAROUSEL - Hidden until real operators onboard
-        ════════════════════════════════════════════════════════════════
+            PARTNER CARRIERS
+        ════════════════════════════════════════════════════════════════ */}
         <section className="min-h-screen flex flex-col items-center justify-center bg-mist/40 dark:bg-dark-surface px-5 py-24 overflow-hidden">
-          ...
+          <div className="w-full max-w-6xl mx-auto text-center mb-16">
+            <p className="text-emerald text-sm uppercase tracking-widest font-semibold font-body mb-4">Our Transport Partners</p>
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-forest dark:text-white mb-6 leading-tight">
+              Trusted carriers.<br />One platform.
+            </h2>
+            <p className="text-forest/55 dark:text-white/50 font-body text-lg sm:text-xl max-w-xl mx-auto">
+              Hover over a partner carrier to see their details and book with them directly.
+            </p>
+          </div>
+
+          <div className="w-full">
+            <PartnerCarousel operators={operators} />
+          </div>
+
+          <Link
+            href="/search"
+            className="mt-16 inline-flex items-center gap-2 px-8 py-4 bg-forest text-white rounded-2xl font-body font-semibold text-lg hover:bg-pine transition-all shadow-lg hover:shadow-xl active:scale-[0.98]"
+          >
+            Find a Bus Now
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </Link>
         </section>
-        */}
 
 
         {/* ════════════════════════════════════════════════════════════════
@@ -256,7 +265,7 @@ export default function LandingPage() {
 
 
         {/* ════════════════════════════════════════════════════════════════
-            DUAL CTA - December Campaign
+            DUAL CTA
         ════════════════════════════════════════════════════════════════ */}
         <section className="min-h-screen flex items-center px-5 py-24 bg-[#0F1C14]">
           <div className="max-w-6xl mx-auto w-full">
@@ -277,23 +286,24 @@ export default function LandingPage() {
                 </div>
                 <span className="text-emerald text-xs font-body uppercase tracking-widest font-semibold mb-3">For Travellers</span>
                 <h3 className="font-display text-3xl sm:text-4xl text-white mb-4 leading-tight">
-                  Book your December<br />travel early.
+                  Book your next<br />journey now.
                 </h3>
                 <p className="text-white/50 font-body text-base leading-relaxed mb-10 flex-1">
-                  Be the first to know when booking goes live. Join the waitlist and secure the best fares for the holiday season.
+                  Search across every listed transport company. Compare fares.
+                  Reserve your seat instantly. No phone calls. No surprises.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Link
-                    href="/waitlist"
+                    href="/onboarding"
                     className="flex-1 flex items-center justify-center px-6 py-4 bg-emerald text-forest rounded-2xl font-body font-bold text-base hover:bg-emerald/90 transition-all shadow-lg hover:shadow-emerald/20 active:scale-[0.98]"
                   >
-                    Join the Waitlist
+                    Create Free Account
                   </Link>
                   <Link
-                    href="/waitlist"
+                    href="/search"
                     className="flex-1 flex items-center justify-center px-6 py-4 border border-white/20 text-white rounded-2xl font-body font-semibold text-base hover:bg-white/10 transition-all"
                   >
-                    Learn More
+                    Search Buses
                   </Link>
                 </div>
               </div>
@@ -315,16 +325,16 @@ export default function LandingPage() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Link
-                    href="/contact"
+                    href="/onboarding?role=operator"
                     className="flex-1 flex items-center justify-center px-6 py-4 bg-white text-forest rounded-2xl font-body font-bold text-base hover:bg-white/90 transition-all shadow-lg active:scale-[0.98]"
                   >
-                    Contact Us
+                    List Your Company
                   </Link>
                   <Link
-                    href="/waitlist"
+                    href="/contact"
                     className="flex-1 flex items-center justify-center px-6 py-4 border border-white/20 text-white rounded-2xl font-body font-semibold text-base hover:bg-white/10 transition-all"
                   >
-                    Join the Waitlist
+                    Contact Us
                   </Link>
                 </div>
               </div>
@@ -334,7 +344,7 @@ export default function LandingPage() {
             <div className="mt-16 grid grid-cols-3 gap-6 text-center">
               {[
                 { stat: '36+', label: 'States covered' },
-                { stat: '10 Dec', label: 'Booking goes live' },
+                { stat: '15min', label: 'Seat reservation window' },
                 { stat: '100%', label: 'Verified operators' },
               ].map(({ stat, label }) => (
                 <div key={stat}>
@@ -347,9 +357,6 @@ export default function LandingPage() {
         </section>
 
       </main>
-
-      {/* Floating waitlist CTA - bottom right, sticks on all scroll */}
-      <WaitlistFab />
 
       <LandingFooter />
     </div>

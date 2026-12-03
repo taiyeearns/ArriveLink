@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { STATE_NAMES, getCitiesForState } from '@/lib/nigeria-locations';
+import { MIN_BOOKING_DATE } from '@/lib/constants';
 
 // --- Searchable Select ---------------------------------------------------------
 
@@ -110,16 +111,20 @@ function CalendarPicker({
 }) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const launchDate = new Date(MIN_BOOKING_DATE + 'T00:00:00');
+  const minDate = today > launchDate ? today : launchDate;
+  const minIso = `${minDate.getFullYear()}-${String(minDate.getMonth() + 1).padStart(2, '0')}-${String(minDate.getDate()).padStart(2, '0')}`;
+  const isBeforeLaunch = today < launchDate;
 
   const [open, setOpen]         = useState(false);
-  const [viewYear,  setViewYear]  = useState(today.getFullYear());
-  const [viewMonth, setViewMonth] = useState(today.getMonth());
+  const [viewYear,  setViewYear]  = useState(minDate.getFullYear());
+  const [viewMonth, setViewMonth] = useState(minDate.getMonth());
   const ref = useRef<HTMLDivElement>(null);
 
   const selected = value ? new Date(value + 'T00:00:00') : null;
 
   const openCalendar = () => {
-    const d = selected || today;
+    const d = selected && selected >= minDate ? selected : minDate;
     setViewYear(d.getFullYear());
     setViewMonth(d.getMonth());
     setOpen(true);
@@ -152,7 +157,7 @@ function CalendarPicker({
 
   function selectDay(day: number) {
     const d = new Date(viewYear, viewMonth, day);
-    if (d < today) return;
+    if (d < minDate) return;
     const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     onChange(iso);
     setOpen(false);
@@ -218,7 +223,7 @@ function CalendarPicker({
             {cells.map((day, i) => {
               if (!day) return <div key={i} />;
               const cellDate = new Date(viewYear, viewMonth, day);
-              const isPast   = cellDate < today;
+              const isPast   = cellDate < minDate;
               const isToday  = cellDate.getTime() === today.getTime();
               const selIso   = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
               const isSel    = value === selIso;
@@ -234,7 +239,7 @@ function CalendarPicker({
                     ${isSel   ? 'bg-forest text-white font-bold' :
                       isToday ? 'ring-2 ring-emerald text-forest dark:text-emerald font-bold' :
                       isPast  ? 'opacity-20 cursor-not-allowed' :
-                      'hover:bg-mist dark:hover:bg-white/10 text-foreground'}
+                      forceLight ? 'hover:bg-mist text-forest' : 'hover:bg-mist dark:hover:bg-white/10 text-foreground'}
                   `}
                 >
                   {day}
@@ -245,11 +250,16 @@ function CalendarPicker({
 
           <button
             type="button"
-            onClick={() => { onChange(today.toISOString().split('T')[0]); setOpen(false); }}
+            onClick={() => { onChange(minIso); setOpen(false); }}
             className="mt-3 w-full text-xs font-semibold text-emerald hover:underline"
           >
-            Today
+            {isBeforeLaunch ? 'Dec 10 (Booking opens)' : 'Today'}
           </button>
+          {isBeforeLaunch && (
+            <p className={`mt-1 text-center text-[11px] font-body ${forceLight ? 'text-forest/55' : 'text-foreground/50'}`}>
+              Bookings open from 10 December 2026
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -305,7 +315,7 @@ export function SearchForm({
 
   const fromCities = getCitiesForState(fromState);
   const toCities   = getCitiesForState(toState);
-  const canSearch  = fromState && fromCity && toState && toCity && date && timeOfDay;
+  const canSearch  = Boolean(fromState && fromCity && toState && toCity && date && date >= MIN_BOOKING_DATE && timeOfDay);
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();

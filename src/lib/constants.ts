@@ -11,6 +11,7 @@ export function calcConvenienceFee(fareAmount: number): number {
 // Booking: 7-minute reservation window + 2-minute grace period
 export const RESERVATION_WINDOW_MINUTES = 7;
 export const GRACE_PERIOD_MINUTES = 2;
+export const MIN_BOOKING_DATE = '2026-12-10';
 
 // Cancellation limits
 export const MAX_CANCELLATIONS = 3;

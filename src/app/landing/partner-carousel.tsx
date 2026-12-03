@@ -12,19 +12,10 @@ interface Operator {
   tagline: string | null;
 }
 
-// ─── Placeholder data ─────────────────────────────────────────────────────────
+// ─── Fallback partner data (until EcoBus profile is added in DB) ──────────────
 
-const PLACEHOLDERS: Operator[] = [
-  { id: '', business_name: 'GUO Transport',       tagline: 'Connecting Nigeria, city by city'      },
-  { id: '', business_name: 'ABC Transport',        tagline: 'Safe, affordable, on time'             },
-  { id: '', business_name: 'Cross Country',        tagline: 'The interstate journey specialists'    },
-  { id: '', business_name: 'Young Shall Grow',     tagline: 'Trusted for over 40 years'             },
-  { id: '', business_name: 'Chisco Transport',     tagline: 'Premium inter-state travel'            },
-  { id: '', business_name: 'God is Good Motors',   tagline: 'Comfort and safety guaranteed'         },
-  { id: '', business_name: 'Ekene Dili Chukwu',    tagline: "Eastern Nigeria's favourite carrier"   },
-  { id: '', business_name: 'Agofure Motors',       tagline: 'Delta & Edo at your fingertips'        },
-  { id: '', business_name: 'Peace Mass Transit',   tagline: 'Nationwide, unbeatable fares'          },
-  { id: '', business_name: 'Ifesinachi Motors',    tagline: 'The South-East route masters'          },
+const FALLBACK_PARTNERS: Operator[] = [
+  { id: '', business_name: 'EcoBus', tagline: 'Official ArriveLink Partner' },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -140,9 +131,8 @@ function Tile({ op, isHovered, anyHovered, onEnter, onLeave, onClick }: {
 
 // ─── Fixed popup portaled to body ─────────────────────────────────────────────
 
-function Popup({ op, isPlaceholder, onDismiss }: {
+function Popup({ op, onDismiss }: {
   op: Operator;
-  isPlaceholder: boolean;
   onDismiss: () => void;
 }) {
   const color = avatarColor(op.business_name);
@@ -226,12 +216,12 @@ function Popup({ op, isPlaceholder, onDismiss }: {
             </span>
           </div>
 
-          {isPlaceholder ? (
+          {!op.id ? (
             <div style={{
               padding: '13px 0', borderRadius: 14, textAlign: 'center',
               backgroundColor: color, opacity: 0.45, color: '#fff', fontSize: 14, fontWeight: 600,
             }}>
-              Profile coming soon
+              Partner details coming soon
             </div>
           ) : (
             <Link
@@ -268,11 +258,12 @@ function Popup({ op, isPlaceholder, onDismiss }: {
 interface Props { operators: Operator[] }
 
 export function PartnerCarousel({ operators }: Props) {
-  const source        = operators.length > 0 ? operators : PLACEHOLDERS;
-  const isPlaceholder = operators.length === 0;
+  const source   = operators.length > 0 ? operators : FALLBACK_PARTNERS;
+  const isSingle = source.length <= 1;
 
-  // 4 copies so track is always wider than any viewport → no gap ever
-  const COPIES = 4;
+  // When 2+ partners exist, repeat 4 copies so scrolling track never shows a gap.
+  // When only 1 partner exists (e.g. EcoBus), stay centered and static.
+  const COPIES = isSingle ? 1 : 4;
   const items  = Array.from({ length: COPIES }, () => source).flat();
 
   const trackRef     = useRef<HTMLDivElement>(null);
@@ -294,8 +285,10 @@ export function PartnerCarousel({ operators }: Props) {
   function onCardClick(op: Operator) { setClickedOp(op); }
   function closePopup()              { setClickedOp(null); }
 
-  // ── Infinite RAF scroll ───────────────────────────────────────────────────
+  // ── Infinite RAF scroll (disabled when single centered partner) ─────────────
   useEffect(() => {
+    if (isSingle) return;
+
     const SPEED = 0.7; // px per frame
 
     function measure() {
@@ -327,7 +320,7 @@ export function PartnerCarousel({ operators }: Props) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       ro.disconnect();
     };
-  }, []);
+  }, [isSingle, COPIES]);
 
   return (
     <>
@@ -335,21 +328,21 @@ export function PartnerCarousel({ operators }: Props) {
       {clickedOp && (
         <Popup
           op={clickedOp}
-          isPlaceholder={isPlaceholder}
           onDismiss={closePopup}
         />
       )}
 
       <div style={{ position: 'relative', width: '100%', overflow: 'hidden' }}>
-        {/* Scrolling track */}
+        {/* Track: centered and static for single partner, scrolling for multiple */}
         <div
           ref={trackRef}
           style={{
             display: 'flex',
+            justifyContent: isSingle ? 'center' : 'flex-start',
             gap: 20,
             padding: '56px 0', // extra vertical padding so "Click to view" label has room
-            width: 'max-content',
-            willChange: 'transform',
+            width: isSingle ? '100%' : 'max-content',
+            willChange: isSingle ? 'auto' : 'transform',
           }}
         >
           {items.map((op, i) => {
@@ -368,12 +361,6 @@ export function PartnerCarousel({ operators }: Props) {
           })}
         </div>
       </div>
-
-      {isPlaceholder && (
-        <p style={{ textAlign: 'center', fontSize: 12, color: 'rgba(26,107,74,0.35)', marginTop: 8, letterSpacing: '0.03em' }}>
-          Example carriers - real partners appear once listed on ArriveLink
-        </p>
-      )}
     </>
   );
 }
