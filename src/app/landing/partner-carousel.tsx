@@ -1,8 +1,10 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
+import { getPartnerLogo } from '@/lib/partners';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -10,6 +12,7 @@ interface Operator {
   id: string;
   business_name: string;
   tagline: string | null;
+  logo_url?: string | null;
 }
 
 // ─── Fallback partner data (until EcoBus profile is added in DB) ──────────────
@@ -45,6 +48,7 @@ function Tile({ op, isHovered, anyHovered, onEnter, onLeave, onClick }: {
 }) {
   const color = avatarColor(op.business_name);
   const inits = initials(op.business_name);
+  const logoSrc = getPartnerLogo(op.business_name, op.logo_url);
 
   return (
     <div
@@ -54,10 +58,12 @@ function Tile({ op, isHovered, anyHovered, onEnter, onLeave, onClick }: {
       style={{
         flexShrink: 0,
         position: 'relative',
-        width: 156,
+        width: logoSrc ? 220 : 156,
         height: 156,
+        padding: logoSrc ? '20px 22px' : 0,
         borderRadius: 24,
-        backgroundColor: color,
+        backgroundColor: logoSrc ? '#FFFFFF' : color,
+        border: logoSrc ? '1px solid rgba(26,58,42,0.10)' : 'none',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -67,24 +73,46 @@ function Tile({ op, isHovered, anyHovered, onEnter, onLeave, onClick }: {
         // Non-hovered: grayscale when another is hovered
         filter: anyHovered && !isHovered ? 'grayscale(1) brightness(0.45)' : 'none',
         opacity: anyHovered && !isHovered ? 0.4 : 1,
-        // Hovered card: white ring + glow
-        outline: isHovered ? '3px solid rgba(255,255,255,0.85)' : '3px solid transparent',
+        // Hovered card: emerald/white ring + glow
+        outline: isHovered
+          ? (logoSrc ? '3px solid #34D399' : '3px solid rgba(255,255,255,0.85)')
+          : '3px solid transparent',
         outlineOffset: 4,
         boxShadow: isHovered
-          ? `0 0 0 8px ${color}45, 0 20px 50px ${color}60`
+          ? `0 0 0 8px ${logoSrc ? 'rgba(52,211,153,0.22)' : `${color}45`}, 0 20px 50px ${logoSrc ? 'rgba(15,28,20,0.18)' : `${color}60`}`
           : '0 4px 16px rgba(0,0,0,0.10)',
         transition: 'filter 0.38s ease, opacity 0.38s ease, box-shadow 0.38s ease',
       }}
     >
-      <span style={{ fontSize: 38, fontWeight: 800, color: '#fff', lineHeight: 1 }}>
-        {inits}
-      </span>
-      <span style={{
-        fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.82)',
-        marginTop: 10, textAlign: 'center', padding: '0 12px', lineHeight: 1.35,
-      }}>
-        {op.business_name}
-      </span>
+      {logoSrc ? (
+        <>
+          <Image
+            src={logoSrc}
+            alt={op.business_name}
+            width={176}
+            height={72}
+            style={{ width: '100%', height: 68, objectFit: 'contain' }}
+          />
+          <span style={{
+            fontSize: 11, fontWeight: 600, color: 'rgba(26,58,42,0.65)',
+            marginTop: 10, textAlign: 'center', lineHeight: 1.35,
+          }}>
+            {op.business_name}
+          </span>
+        </>
+      ) : (
+        <>
+          <span style={{ fontSize: 38, fontWeight: 800, color: '#fff', lineHeight: 1 }}>
+            {inits}
+          </span>
+          <span style={{
+            fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.82)',
+            marginTop: 10, textAlign: 'center', padding: '0 12px', lineHeight: 1.35,
+          }}>
+            {op.business_name}
+          </span>
+        </>
+      )}
 
       {/* Click indicator — pulse ring + "tap" hint on hovered card */}
       {isHovered && (
@@ -137,6 +165,7 @@ function Popup({ op, onDismiss }: {
 }) {
   const color = avatarColor(op.business_name);
   const inits = initials(op.business_name);
+  const logoSrc = getPartnerLogo(op.business_name, op.logo_url);
   if (typeof document === 'undefined') return null;
 
   return createPortal(
@@ -186,15 +215,32 @@ function Popup({ op, onDismiss }: {
             ×
           </button>
 
-          {/* Avatar + name */}
+          {/* Avatar / Logo + name */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
-            <div style={{
-              width: 68, height: 68, borderRadius: 18, flexShrink: 0,
-              backgroundColor: color, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              boxShadow: `0 8px 24px ${color}55`,
-            }}>
-              <span style={{ fontSize: 28, fontWeight: 800, color: '#fff' }}>{inits}</span>
-            </div>
+            {logoSrc ? (
+              <div style={{
+                width: 84, height: 64, borderRadius: 16, flexShrink: 0,
+                backgroundColor: '#FFFFFF', border: '1px solid #e4ede7',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                padding: 8, boxShadow: '0 6px 18px rgba(0,0,0,0.06)',
+              }}>
+                <Image
+                  src={logoSrc}
+                  alt={op.business_name}
+                  width={72}
+                  height={48}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                />
+              </div>
+            ) : (
+              <div style={{
+                width: 68, height: 68, borderRadius: 18, flexShrink: 0,
+                backgroundColor: color, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                boxShadow: `0 8px 24px ${color}55`,
+              }}>
+                <span style={{ fontSize: 28, fontWeight: 800, color: '#fff' }}>{inits}</span>
+              </div>
+            )}
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ margin: 0, fontWeight: 700, fontSize: 17, color: '#1A3A2A', lineHeight: 1.3 }}>
                 {op.business_name}

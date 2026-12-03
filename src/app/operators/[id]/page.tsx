@@ -1,6 +1,8 @@
 import { getOperatorProfile } from './actions';
 import { LandingHeader } from '@/app/landing/landing-header';
 import { LandingFooter } from '@/app/landing/landing-footer';
+import { getPartnerLogo } from '@/lib/partners';
+import Image from 'next/image';
 import Link from 'next/link';
 
 function avatarColor(name: string) {
@@ -60,6 +62,7 @@ export default async function OperatorProfilePage({ params }: Props) {
     : MOCK_REVIEWS;
   const color   = avatarColor(name);
   const founded = op?.created_at ? new Date(op.created_at).getFullYear() : 2023;
+  const logoSrc = getPartnerLogo(name);
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
@@ -73,12 +76,24 @@ export default async function OperatorProfilePage({ params }: Props) {
         />
         <div className="max-w-5xl mx-auto relative">
           <div className="flex flex-col sm:flex-row items-center sm:items-end gap-7">
-            <div
-              className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl flex items-center justify-center text-white text-3xl font-bold font-display shadow-2xl shrink-0"
-              style={{ background: `linear-gradient(135deg, ${color}, ${color}99)` }}
-            >
-              {initials(name)}
-            </div>
+            {logoSrc ? (
+              <div className="w-28 h-24 sm:w-32 sm:h-28 rounded-3xl bg-white p-3 flex items-center justify-center shadow-2xl shrink-0">
+                <Image
+                  src={logoSrc}
+                  alt={name}
+                  width={112}
+                  height={80}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            ) : (
+              <div
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl flex items-center justify-center text-white text-3xl font-bold font-display shadow-2xl shrink-0"
+                style={{ background: `linear-gradient(135deg, ${color}, ${color}99)` }}
+              >
+                {initials(name)}
+              </div>
+            )}
             <div className="text-center sm:text-left flex-1">
               <div className="inline-flex items-center gap-2 bg-emerald/20 px-3 py-1 rounded-full mb-3">
                 <div className="w-2 h-2 rounded-full bg-emerald animate-pulse" />
