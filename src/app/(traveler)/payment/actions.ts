@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { calcConvenienceFee } from '@/lib/constants';
 import { sweepExpiredReservations } from '@/app/(traveler)/booking/actions';
+import { finalizePaidBooking } from '@/lib/payment-finalize';
 
 export async function getBookingForPayment(bookingId: string) {
   const supabase = await createClient();
@@ -202,78 +203,12 @@ export async function verifyPayment(reference: string) {
     return { error: `Could not reach Paystack: ${msg}` };
   }
 
-  // 3. Update payment record
-  const { data: payment } = await admin
-    .from('payments')
-    .update({ status: 'success' })
-    .eq('paystack_reference', cleanRef)
-    .select('*')
-    .maybeSingle();
-
-  if (!payment) return { error: 'Payment record not found for this reference' };
-
-  // 4. Update booking to PAID
-  await admin
-    .from('bookings')
-    .update({
-      status: 'PAID',
-      paid_at: new Date().toISOString(),
-    })
-    .eq('id', payment.booking_id);
-
-  // 5. Auto-generate ticket (skip if one already exists)
-  const { data: existingTicket } = await admin
-    .from('tickets')
-    .select('id')
-    .eq('booking_id', payment.booking_id)
-    .maybeSingle();
-
-  if (!existingTicket) {
-    const ticketCode = `AL-${payment.booking_id.slice(0, 5).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
-    await admin.from('tickets').insert({
-      booking_id: payment.booking_id,
-      ticket_code: ticketCode,
-    });
+  // 3-7. Atomically finalize payment, ticket, boarding code, wallet credit, and emails
+  const finalized = await finalizePaidBooking(cleanRef);
+  if (finalized.error) {
+    return { error: finalized.error };
   }
 
-  // 6. Update booking to TICKET_ISSUED
-  await admin
-    .from('bookings')
-    .update({ status: 'TICKET_ISSUED' })
-    .eq('id', payment.booking_id);
-
-  // 7. Credit operator wallet (non-critical - wrapped in its own try/catch)
-  try {
-    const { data: booking } = await admin
-      .from('bookings')
-      .select('route:routes(operator_id, fare), seats_requested')
-      .eq('id', payment.booking_id)
-      .maybeSingle();
-
-    if (booking) {
-      const route = booking.route as unknown as { operator_id: string; fare: number };
-      const operatorEarnings = Number(route.fare) * booking.seats_requested;
-
-      const { data: wallet } = await admin
-        .from('wallets')
-        .select('pending_balance')
-        .eq('operator_id', route.operator_id)
-        .maybeSingle();
-
-      if (wallet) {
-        await admin
-          .from('wallets')
-          .update({ pending_balance: Number(wallet.pending_balance) + operatorEarnings })
-          .eq('operator_id', route.operator_id);
-      }
-    }
-  } catch {
-    // Wallet credit failed - not critical, payment is still successful
-    console.error('Wallet credit failed for booking', payment.booking_id);
-  }
-
-
-
-  return { success: true, bookingId: payment.booking_id };
+  return { success: true, bookingId: finalized.bookingId };
 }
 

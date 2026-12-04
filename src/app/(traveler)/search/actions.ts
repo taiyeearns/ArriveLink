@@ -73,11 +73,26 @@ export async function searchRoutes(params: SearchParams) {
   if (error) throw new Error(error.message);
 
   // Filter out routes from inactive/suspended operators
-  type SearchRouteRow = {
-    operator?: { id?: string | null; status?: string | null } | null;
-    [key: string]: unknown;
-  };
-  const activeRoutes = ((data || []) as SearchRouteRow[]).filter(
+  interface SearchRouteRow {
+    id: string;
+    fare: number | string;
+    departure_time: string;
+    seats_available: number;
+    seats_total: number;
+    vehicle_type?: string | null;
+    bus_number?: string | null;
+    pickup_terminal?: string | null;
+    dropoff_terminal?: string | null;
+    operator: { id?: string | null; business_name: string; status?: string | null };
+    general_route: {
+      id?: string;
+      origin_city: string;
+      origin_state?: string;
+      destination_city: string;
+      destination_state?: string;
+    };
+  }
+  const activeRoutes = ((data || []) as unknown as SearchRouteRow[]).filter(
     (r) => r.operator?.status === 'active'
   );
 

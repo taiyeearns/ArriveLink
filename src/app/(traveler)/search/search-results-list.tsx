@@ -8,8 +8,26 @@ import Link from 'next/link';
 type SortField = 'price' | 'rating';
 type SortDir = 'asc' | 'desc';
 
+interface SearchRouteItem {
+  id: string;
+  fare: number | string;
+  departure_time: string;
+  seats_available: number;
+  seats_total: number;
+  vehicle_type?: string | null;
+  bus_number?: string | null;
+  pickup_terminal?: string | null;
+  dropoff_terminal?: string | null;
+  avg_rating?: number | null;
+  operator: { business_name: string };
+  general_route: {
+    origin_city: string;
+    destination_city: string;
+  };
+}
+
 interface SearchResultsListProps {
-  routes: any[];
+  routes: SearchRouteItem[];
   travelDate?: string;
 }
 
@@ -109,7 +127,7 @@ export function SearchResultsList({ routes, travelDate }: SearchResultsListProps
         </div>
       </div>
 
-      {sortedRoutes.map((route: any) => {
+      {sortedRoutes.map((route) => {
         const gr = route.general_route;
         const avgRating = route.avg_rating ? Number(route.avg_rating).toFixed(1) : null;
 
@@ -158,7 +176,7 @@ export function SearchResultsList({ routes, travelDate }: SearchResultsListProps
                   <p className="font-display text-2xl font-bold text-foreground">
                     ₦{Number(route.fare).toLocaleString()}
                   </p>
-                  <p className="text-[10px] text-foreground/40 font-body">per seat + ₦200 fee</p>
+                  <p className="text-[10px] text-foreground/40 font-body">per seat + 1% fee</p>
                 </div>
                 <Link href={`/booking/${route.id}${travelDate ? `?date=${travelDate}` : ''}`}>
                   <button className="px-5 py-2.5 bg-forest text-white rounded-xl font-body text-sm font-medium hover:bg-pine transition-colors cursor-pointer">

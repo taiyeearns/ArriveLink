@@ -60,6 +60,7 @@ export default async function HistoryPage() {
             status: string;
             seats_requested: number;
             created_at: string;
+            travel_date?: string | null;
             payment_expires_at?: string | null;
             route?: {
               fare?: number | string | null;
@@ -119,7 +120,17 @@ export default async function HistoryPage() {
                     <span className="text-sm font-medium text-foreground font-body truncate">{destLabel}</span>
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-foreground/40 font-body mb-3">
+                  <div className="flex items-center gap-3 text-xs text-foreground/40 font-body mb-3 flex-wrap">
+                    {booking.travel_date && (
+                      <>
+                        <span className="font-medium text-pine dark:text-emerald">
+                          {new Date(booking.travel_date + 'T00:00:00').toLocaleDateString('en-NG', {
+                            weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+                          })}
+                        </span>
+                        <span>·</span>
+                      </>
+                    )}
                     <span>{route?.departure_time ? formatTime(route.departure_time) : ''}</span>
                     <span>·</span>
                     <span>{booking.seats_requested} seat{booking.seats_requested !== 1 ? 's' : ''}</span>

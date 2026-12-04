@@ -15,7 +15,7 @@ export async function getTicketForBooking(bookingId: string) {
     .select(`
       *,
       route:routes(
-        id, fare, departure_time, pickup_terminal, dropoff_terminal, bus_number,
+        id, fare, departure_time, pickup_terminal, dropoff_terminal, vehicle_type, bus_number,
         general_route:general_routes!routes_general_route_id_fkey(origin_city, origin_state, destination_city, destination_state),
         operator:operators!routes_operator_id_fkey(business_name)
       )

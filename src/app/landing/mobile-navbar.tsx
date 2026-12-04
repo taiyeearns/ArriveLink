@@ -47,7 +47,9 @@ function NavLinkHover({
       onClick={onClick}
       tabIndex={tabIndex}
       className={`group/link-hover inline-block no-underline font-display font-bold transition-colors ${
-        isActive ? 'text-emerald' : 'text-white hover:text-emerald'
+        isActive
+          ? 'text-emerald'
+          : 'text-forest dark:text-white hover:text-pine dark:hover:text-emerald'
       }`}
     >
       <span className="sr-only">{label}</span>
@@ -84,7 +86,7 @@ export function MobileMenuToggle({
   onToggle: () => void;
 }) {
   const barTone = isOpen
-    ? 'bg-white'
+    ? 'bg-forest dark:bg-white'
     : lightBars
       ? 'bg-white'
       : 'bg-foreground';
@@ -220,7 +222,7 @@ export function MobileMenuOverlay({
         clipPath: isOpen ? CLIPS.open : CLIPS.closed,
         transition: 'clip-path 0.65s cubic-bezier(0.77, 0, 0.175, 1)',
       }}
-      className={`md:hidden fixed inset-0 z-[60] bg-forest dark:bg-dark-bg text-white overflow-y-auto ${
+      className={`md:hidden fixed inset-0 z-[60] bg-white dark:bg-dark-bg text-forest dark:text-white overflow-y-auto ${
         isOpen ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
     >
@@ -229,32 +231,15 @@ export function MobileMenuOverlay({
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(46, 204, 113, 0.14) 0%, transparent 70%)',
+            'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(46, 204, 113, 0.12) 0%, transparent 70%)',
         }}
       />
 
       <div
-        className={`relative min-h-full flex flex-col justify-between gap-8 px-6 sm:px-10 pt-24 pb-8 transition-transform duration-500 ease-out ${
+        className={`relative min-h-full flex flex-col justify-between gap-8 px-6 sm:px-10 pt-28 pb-8 transition-transform duration-500 ease-out ${
           isOpen ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         }`}
       >
-        {/* Top tagline */}
-        <div
-          className="transition-all duration-500"
-          style={{
-            opacity: isOpen ? 1 : 0,
-            transform: isOpen ? 'translateY(0)' : 'translateY(-10px)',
-            transitionDelay: isOpen ? '0.18s' : '0s',
-          }}
-        >
-          <p className="text-xs uppercase tracking-widest font-semibold text-emerald font-body mb-1">
-            ArriveLink Nigeria
-          </p>
-          <p className="text-sm text-white/65 font-body">
-            Plan It. Book It. Arrive.
-          </p>
-        </div>
-
         {/* Main navigation links */}
         <div className="flex flex-col gap-1.5 my-auto">
           {MOBILE_NAV_LINKS.map((link, index) => {
@@ -270,7 +255,7 @@ export function MobileMenuOverlay({
                 style={{
                   opacity: isOpen ? 1 : 0,
                   transform: isOpen ? 'translateY(0)' : 'translateY(24px)',
-                  transitionDelay: isOpen ? `${0.2 + index * 0.055}s` : '0s',
+                  transitionDelay: isOpen ? `${0.16 + index * 0.055}s` : '0s',
                 }}
               >
                 <NavLinkHover
@@ -287,11 +272,11 @@ export function MobileMenuOverlay({
 
         {/* Bottom bar: 4 social links + location tagline */}
         <div
-          className="border-t border-white/10 pt-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 transition-all duration-500"
+          className="border-t border-mist dark:border-white/10 pt-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 transition-all duration-500"
           style={{
             opacity: isOpen ? 1 : 0,
             transform: isOpen ? 'translateY(0)' : 'translateY(12px)',
-            transitionDelay: isOpen ? '0.45s' : '0s',
+            transitionDelay: isOpen ? '0.4s' : '0s',
           }}
         >
           <div className="flex flex-wrap items-center gap-4">
@@ -302,13 +287,13 @@ export function MobileMenuOverlay({
                 target="_blank"
                 rel="noopener noreferrer"
                 tabIndex={isOpen ? 0 : -1}
-                className="text-xs font-semibold uppercase tracking-wider text-white/75 hover:text-emerald transition-colors font-body"
+                className="text-xs font-semibold uppercase tracking-wider text-forest/70 dark:text-white/75 hover:text-emerald transition-colors font-body"
               >
                 {social.label}
               </a>
             ))}
           </div>
-          <span className="text-xs text-white/45 font-body">
+          <span className="text-xs text-forest/50 dark:text-white/45 font-body">
             Intercity travel across Nigeria
           </span>
         </div>

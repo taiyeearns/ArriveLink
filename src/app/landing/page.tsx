@@ -52,33 +52,9 @@ export default async function LandingPage() {
               Book with ArriveLink.
             </p>
 
-            {/* Search form card - isolated stacking context so calendar opens above trust chips */}
+            {/* Search form card */}
             <div className="relative bg-white/98 backdrop-blur border border-white/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-left max-w-3xl mx-auto" style={{ zIndex: 20, isolation: 'isolate' }}>
               <SearchForm forceLight />
-            </div>
-
-            {/* Trust chips - sit below the search card's stacking context */}
-            <div className="mt-8" style={{ position: 'relative', zIndex: 5 }}>
-              <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-body">
-                {['Verified prices', 'Real departure times', 'Terminal locations confirmed'].map((label) => (
-                  <li key={label} className="inline-flex items-center gap-2 font-semibold text-white/90 drop-shadow">
-                    <svg className="w-5 h-5 text-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    {label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Scroll cue */}
-            <div className="mt-16 flex justify-center">
-              <div className="flex flex-col items-center gap-2 animate-bounce opacity-60">
-                <span className="text-white text-xs font-body uppercase tracking-widest">Scroll</span>
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
             </div>
           </div>
         </section>

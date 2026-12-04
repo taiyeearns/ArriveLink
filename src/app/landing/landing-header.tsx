@@ -27,7 +27,7 @@ export function LandingHeader() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const useDarkHeaderChrome = mobileOpen || !isScrolled;
+  const useDarkHeaderChrome = !mobileOpen && !isScrolled;
 
   return (
     <>

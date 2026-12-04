@@ -34,7 +34,21 @@ export default async function TicketPage({ params }: Props) {
   }
 
   const { booking, ticket } = data;
-  const route = booking.route as any;
+  const route = booking.route as {
+    fare: number | string;
+    departure_time: string;
+    pickup_terminal?: string | null;
+    dropoff_terminal?: string | null;
+    vehicle_type?: string | null;
+    bus_number?: string | null;
+    operator: { business_name: string };
+    general_route: {
+      origin_city: string;
+      origin_state: string;
+      destination_city: string;
+      destination_state: string;
+    };
+  };
 
   const gr = route.general_route;
   const originLabel = route.pickup_terminal
@@ -127,6 +141,19 @@ export default async function TicketPage({ params }: Props) {
 
             {/* Details */}
             <div className="grid grid-cols-2 gap-3 text-sm font-body">
+              {booking.travel_date && (
+                <div className="col-span-2 p-3 rounded-xl bg-mist/60 dark:bg-emerald/10 border border-emerald/20">
+                  <p className="text-xs text-pine dark:text-emerald/80 mb-0.5">Travel Date</p>
+                  <p className="font-semibold text-foreground text-sm">
+                    {new Date(booking.travel_date + 'T00:00:00').toLocaleDateString('en-NG', {
+                      weekday: 'short',
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
+                  </p>
+                </div>
+              )}
               <div className="p-3 rounded-xl bg-muted-bg dark:bg-white/5">
                 <p className="text-xs text-foreground/40 mb-1">Seats</p>
                 <p className="font-semibold text-foreground">{booking.seats_requested}</p>
@@ -153,11 +180,13 @@ export default async function TicketPage({ params }: Props) {
               </div>
             </div>
 
-            {/* Bus number if available */}
-            {route.bus_number && (
+            {/* Vehicle details if available */}
+            {(route.vehicle_type || route.bus_number) && (
               <div className="mt-3 p-3 rounded-xl bg-muted-bg dark:bg-white/5 text-sm font-body">
-                <p className="text-xs text-foreground/40 mb-1">Bus Number</p>
-                <p className="font-mono font-semibold text-foreground">{route.bus_number}</p>
+                <p className="text-xs text-foreground/40 mb-1">Vehicle</p>
+                <p className="font-mono font-semibold text-foreground">
+                  {route.vehicle_type || 'Bus'}{route.bus_number ? ` #${route.bus_number}` : ''}
+                </p>
               </div>
             )}
           </CardContent>
