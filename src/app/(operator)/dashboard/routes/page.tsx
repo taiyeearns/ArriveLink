@@ -45,7 +45,7 @@ export default async function OperatorRoutesPage() {
       ) : (
         <div className="space-y-3">
           {routes.map((route: any) => (
-            <RouteCard key={route.id} route={route} />
+            <RouteCard key={route.id} route={route} generalRoutes={generalRoutes} />
           ))}
         </div>
       )}

@@ -3,10 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { updateRoute, checkActiveBookings } from './actions';
-import { VEHICLE_TYPES } from '@/lib/constants';
+import { VehicleRouteFields, type GeneralRouteOption } from './vehicle-route-fields';
 
 interface EditRouteModalProps {
   route: {
@@ -17,32 +16,52 @@ interface EditRouteModalProps {
     vehicle_type?: string | null;
     bus_number: string | null;
     pickup_terminal: string | null;
+    pickup_address?: string | null;
     dropoff_terminal: string | null;
+    dropoff_address?: string | null;
+    expected_duration_minutes?: number;
+    general_route: {
+      origin_city: string;
+      origin_state: string;
+      destination_city: string;
+      destination_state: string;
+    };
   };
+  generalRoutes?: GeneralRouteOption[];
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function EditRouteModal({ route, isOpen, onClose }: EditRouteModalProps) {
+export function EditRouteModal({ route, generalRoutes = [], isOpen, onClose }: EditRouteModalProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [hasBookings, setHasBookings] = useState(false);
+  const [checkingBookings, setCheckingBookings] = useState(false);
 
   useEffect(() => {
-    if (isOpen) {
-      setError('');
-      setLoading(false);
-      checkActiveBookings(route.id).then(setHasBookings);
-    }
+    if (!isOpen) return;
+    let active = true;
+    checkActiveBookings(route.id).then((booked) => {
+      if (!active) return;
+      setHasBookings(booked);
+      setCheckingBookings(false);
+    });
+    return () => {
+      active = false;
+    };
   }, [isOpen, route.id]);
 
   if (!isOpen) return null;
 
+  const totalMins = route.expected_duration_minutes || 60;
+  const durationHours = Math.floor(totalMins / 60);
+  const durationMinutes = totalMins % 60;
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (hasBookings) {
-      setError('Cannot save edits while there are active bookings.');
+      setError('Cannot save edits while bookings exist on this route.');
       return;
     }
 
@@ -65,81 +84,45 @@ export function EditRouteModal({ route, isOpen, onClose }: EditRouteModalProps) 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
-        <Card className="shadow-2xl border-0 overflow-hidden">
+      <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl" onClick={(e) => e.stopPropagation()}>
+        <Card className="shadow-2xl border-0">
           <CardContent className="pt-6 pb-6">
-            <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <h3 className="font-display text-lg font-bold text-foreground">Edit Vehicle</h3>
               <p className="text-xs text-foreground/50 font-body">
-                <span className="text-emerald font-semibold">*</span> Required
+                <span className="text-emerald font-semibold">*</span> Required field
               </p>
             </div>
 
             {hasBookings && (
               <div className="p-3 mb-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
                 <p className="text-xs text-amber-700 dark:text-amber-300 font-body">
-                  <strong>Locked:</strong> This route has active bookings. To ensure data integrity for travelers who have already paid, you can only deactivate this route from the dashboard. If you need to change details, please duplicate it to create a new listing.
+                  <strong>Locked:</strong> A traveler already has an active or completed booking on this route. To protect booked passengers, you can only deactivate this listing or duplicate it to create a new one.
                 </p>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="font-body text-sm font-medium text-foreground">
-                  Vehicle Type<span className="text-emerald ml-0.5" aria-hidden="true">*</span>
-                </label>
-                <select
-                  name="vehicle_type"
-                  required
-                  defaultValue={route.vehicle_type || 'Bus'}
-                  disabled={hasBookings}
-                  className="w-full px-4 py-3 rounded-xl border border-mist dark:border-white/10 bg-white dark:bg-dark-surface text-sm font-body text-foreground focus:outline-none focus:ring-2 focus:ring-pine/20 dark:focus:ring-emerald/30 focus:border-pine dark:focus:border-emerald disabled:opacity-50"
-                >
-                  {VEHICLE_TYPES.map((vt) => (
-                    <option key={vt} value={vt}>{vt}</option>
-                  ))}
-                </select>
-              </div>
-
-              <Input
-                label="Vehicle Number"
-                name="bus_number"
-                type="number"
-                min="1"
-                showRequiredMark
-                required
-                defaultValue={route.bus_number || ''}
-                disabled={hasBookings}
-              />
-              <Input
-                label="Departure Time"
-                name="departure_time"
-                type="time"
-                showRequiredMark
-                required
-                defaultValue={route.departure_time}
-                disabled={hasBookings}
-              />
-              <Input
-                label="Fare (₦)"
-                name="fare"
-                type="number"
-                min="0"
-                step="100"
-                showRequiredMark
-                required
-                defaultValue={route.fare}
-                disabled={hasBookings}
-              />
-              <Input
-                label="Total Seats"
-                name="seats_total"
-                type="number"
-                min="1"
-                showRequiredMark
-                required
-                defaultValue={route.seats_total}
-                disabled={hasBookings}
+            <form key={route.id} onSubmit={handleSubmit} className="space-y-4">
+              <VehicleRouteFields
+                generalRoutes={generalRoutes}
+                disabled={hasBookings || checkingBookings}
+                defaultValues={{
+                  originState: route.general_route.origin_state,
+                  originCity: route.general_route.origin_city,
+                  destState: route.general_route.destination_state,
+                  destCity: route.general_route.destination_city,
+                  pickupTerminal: route.pickup_terminal || '',
+                  pickupAddress: route.pickup_address || '',
+                  dropoffTerminal: route.dropoff_terminal || '',
+                  dropoffAddress: route.dropoff_address || '',
+                  vehicleType: route.vehicle_type || 'Bus',
+                  busNumber: route.bus_number || '',
+                  departureTime: route.departure_time ? route.departure_time.slice(0, 5) : '',
+                  fare: route.fare,
+                  seatsTotal: route.seats_total,
+                  durationHours,
+                  durationMinutes,
+                }}
               />
 
               {error && (
@@ -149,10 +132,23 @@ export function EditRouteModal({ route, isOpen, onClose }: EditRouteModalProps) 
               )}
 
               <div className="flex gap-2 pt-2">
-                <Button type="button" variant="secondary" onClick={onClose} className="w-full">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setError('');
+                    onClose();
+                  }}
+                  className="w-full"
+                >
                   Close
                 </Button>
-                <Button type="submit" loading={loading} className="w-full" disabled={hasBookings}>
+                <Button
+                  type="submit"
+                  loading={loading}
+                  className="w-full"
+                  disabled={hasBookings || checkingBookings}
+                >
                   Save Changes
                 </Button>
               </div>

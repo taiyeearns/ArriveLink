@@ -9,6 +9,7 @@ import { toggleRouteActive } from './actions';
 import { markDeparted, markTripComplete } from '../bookings/boarding-actions';
 import { DuplicateRouteModal } from './duplicate-route-modal';
 import { EditRouteModal } from './edit-route-modal';
+import type { GeneralRouteOption } from './vehicle-route-fields';
 
 interface RouteCardProps {
   route: {
@@ -21,7 +22,9 @@ interface RouteCardProps {
     vehicle_type?: string | null;
     bus_number: string | null;
     pickup_terminal: string | null;
+    pickup_address?: string | null;
     dropoff_terminal: string | null;
+    dropoff_address?: string | null;
     expected_duration_minutes?: number;
     trip_status?: string;
     departed_at?: string | null;
@@ -33,6 +36,7 @@ interface RouteCardProps {
       destination_state: string;
     };
   };
+  generalRoutes?: GeneralRouteOption[];
 }
 
 const TRIP_STATUS_CONFIG: Record<string, { label: string; variant: 'live' | 'muted' | 'verified' | 'location' }> = {
@@ -41,7 +45,7 @@ const TRIP_STATUS_CONFIG: Record<string, { label: string; variant: 'live' | 'mut
   completed: { label: 'Trip Complete', variant: 'verified' },
 };
 
-export function RouteCard({ route }: RouteCardProps) {
+export function RouteCard({ route, generalRoutes = [] }: RouteCardProps) {
   const [loading, setLoading] = useState('');
   const [duplicateOpen, setDuplicateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -234,6 +238,7 @@ export function RouteCard({ route }: RouteCardProps) {
 
       <EditRouteModal
         route={route}
+        generalRoutes={generalRoutes}
         isOpen={editOpen}
         onClose={() => setEditOpen(false)}
       />

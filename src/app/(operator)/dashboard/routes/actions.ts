@@ -91,67 +91,77 @@ async function createOrFindGeneralRoute(
   return created.id;
 }
 
-export async function createRoute(formData: FormData) {
-  const operatorId = await getMyOperatorId();
-  if (!operatorId) return { error: 'Not authorized' };
-
-  const originState       = formData.get('origin_state') as string;
-  const originCity        = formData.get('origin_city') as string;
-  const destinationState  = formData.get('destination_state') as string;
-  const destinationCity   = formData.get('destination_city') as string;
-  const pickupTerminal    = formData.get('pickup_terminal') as string;
-  const pickupAddress     = formData.get('pickup_address') as string;
-  const dropoffTerminal   = formData.get('dropoff_terminal') as string;
-  const dropoffAddress    = formData.get('dropoff_address') as string;
+async function parseAndValidateRouteForm(formData: FormData) {
+  const originState       = (formData.get('origin_state') as string)?.trim() || '';
+  const originCity        = (formData.get('origin_city') as string)?.trim() || '';
+  const destinationState  = (formData.get('destination_state') as string)?.trim() || '';
+  const destinationCity   = (formData.get('destination_city') as string)?.trim() || '';
+  const pickupTerminal    = (formData.get('pickup_terminal') as string)?.trim() || '';
+  const pickupAddress     = (formData.get('pickup_address') as string)?.trim() || null;
+  const dropoffTerminal   = (formData.get('dropoff_terminal') as string)?.trim() || null;
+  const dropoffAddress    = (formData.get('dropoff_address') as string)?.trim() || null;
   const vehicleType       = (formData.get('vehicle_type') as string)?.trim() || 'Bus';
-  const busNumber         = formData.get('bus_number') as string;
+  const busNumber         = (formData.get('bus_number') as string)?.trim() || '';
   const fare              = parseFloat(formData.get('fare') as string);
-  const departureTime     = formData.get('departure_time') as string;
+  const departureTime     = (formData.get('departure_time') as string)?.trim() || '';
   const seatsTotal        = parseInt(formData.get('seats_total') as string, 10);
-  const durationHours     = parseInt(formData.get('duration_hours') as string || '1', 10);
-  const durationMinutes   = parseInt(formData.get('duration_minutes') as string || '0', 10);
+  const durationHours     = parseInt((formData.get('duration_hours') as string) || '1', 10);
+  const durationMinutes   = parseInt((formData.get('duration_minutes') as string) || '0', 10);
   const expectedDuration  = (isNaN(durationHours) ? 1 : durationHours) * 60 + (isNaN(durationMinutes) ? 0 : durationMinutes);
 
-  if (!originState?.trim())       return { error: 'Select an origin state' };
-  if (!originCity?.trim())        return { error: 'Select an origin region/city' };
-  if (!destinationState?.trim())  return { error: 'Select a destination state' };
-  if (!destinationCity?.trim())   return { error: 'Select a destination region/city' };
+  if (!originState)       return { error: 'Select an origin state' };
+  if (!originCity)        return { error: 'Select an origin region/city' };
+  if (!destinationState)  return { error: 'Select a destination state' };
+  if (!destinationCity)   return { error: 'Select a destination region/city' };
   if (originState === destinationState && originCity === destinationCity) {
     return { error: 'Origin and destination cannot be the same' };
   }
-  if (!pickupTerminal?.trim()) return { error: 'Pickup terminal is required' };
+  if (!pickupTerminal) return { error: 'Pickup terminal is required' };
   if (!VEHICLE_TYPES.includes(vehicleType as (typeof VEHICLE_TYPES)[number])) {
     return { error: 'Select a valid vehicle type' };
   }
   if (isNaN(fare) || fare < 0) return { error: 'Enter a valid fare amount' };
   if (!departureTime) return { error: 'Departure time is required' };
   if (isNaN(seatsTotal) || seatsTotal < 1) return { error: 'Enter a valid number of seats' };
-  if (!busNumber?.trim() || !/^\d+$/.test(busNumber.trim())) return { error: 'Vehicle number is required and must be a whole number' };
+  if (!busNumber || !/^\d+$/.test(busNumber)) return { error: 'Vehicle number is required and must be a whole number' };
 
-  // Resolve or create the general_route
   const generalRouteId = await createOrFindGeneralRoute(
-    originCity.trim(), originState.trim(),
-    destinationCity.trim(), destinationState.trim(),
+    originCity, originState,
+    destinationCity, destinationState,
   );
   if (!generalRouteId) return { error: 'Failed to resolve route corridor. Please try again.' };
+
+  return {
+    fields: {
+      general_route_id: generalRouteId,
+      pickup_terminal: pickupTerminal,
+      pickup_address: pickupAddress,
+      dropoff_terminal: dropoffTerminal,
+      dropoff_address: dropoffAddress,
+      vehicle_type: vehicleType,
+      bus_number: busNumber,
+      fare,
+      departure_time: departureTime,
+      seats_total: seatsTotal,
+      expected_duration_minutes: expectedDuration || 60,
+    },
+  };
+}
+
+export async function createRoute(formData: FormData) {
+  const operatorId = await getMyOperatorId();
+  if (!operatorId) return { error: 'Not authorized' };
+
+  const parsed = await parseAndValidateRouteForm(formData);
+  if ('error' in parsed) return { error: parsed.error };
 
   const admin = createAdminClient();
   const { data, error } = await admin
     .from('routes')
     .insert({
       operator_id: operatorId,
-      general_route_id: generalRouteId,
-      pickup_terminal: pickupTerminal.trim(),
-      pickup_address: pickupAddress?.trim() || null,
-      dropoff_terminal: dropoffTerminal?.trim() || null,
-      dropoff_address: dropoffAddress?.trim() || null,
-      vehicle_type: vehicleType,
-      bus_number: busNumber.trim(),
-      fare,
-      departure_time: departureTime,
-      seats_total: seatsTotal,
-      seats_available: seatsTotal,
-      expected_duration_minutes: expectedDuration || 60,
+      ...parsed.fields,
+      seats_available: parsed.fields.seats_total,
       active: true,
     })
     .select()
@@ -165,6 +175,7 @@ export async function createRoute(formData: FormData) {
   }
 
   revalidatePath('/dashboard/routes');
+  revalidatePath('/search');
   return { data };
 }
 
@@ -234,6 +245,7 @@ export async function duplicateRoute(routeId: string, newDepartureTime: string, 
       departure_time: newDepartureTime,
       seats_total: source.seats_total,
       seats_available: source.seats_total,
+      expected_duration_minutes: source.expected_duration_minutes || 60,
       active: true,
     })
     .select()
@@ -264,49 +276,23 @@ export async function updateRoute(routeId: string, formData: FormData) {
 
   if (!route || route.operator_id !== operatorId) return { error: 'Not authorized' };
 
-  const updates: Record<string, unknown> = {};
-
-  const fare = parseFloat(formData.get('fare') as string);
-  const departureTime = formData.get('departure_time') as string;
-  const seatsTotal = parseInt(formData.get('seats_total') as string, 10);
-  const pickupTerminal = formData.get('pickup_terminal') as string;
-  const dropoffTerminal = formData.get('dropoff_terminal') as string;
-  const vehicleType = formData.get('vehicle_type') as string;
-  const busNumber = formData.get('bus_number') as string;
-
-  if (!isNaN(fare) && fare >= 0) updates.fare = fare;
-  if (departureTime) updates.departure_time = departureTime;
-  if (pickupTerminal?.trim()) updates.pickup_terminal = pickupTerminal.trim();
-  if (dropoffTerminal?.trim()) updates.dropoff_terminal = dropoffTerminal.trim();
-  if (vehicleType) {
-    if (!VEHICLE_TYPES.includes(vehicleType as (typeof VEHICLE_TYPES)[number])) {
-      return { error: 'Select a valid vehicle type' };
-    }
-    updates.vehicle_type = vehicleType;
-  }
-  if (busNumber !== undefined) {
-    if (!busNumber?.trim() || !/^\d+$/.test(busNumber.trim())) {
-      return { error: 'Vehicle number is required and must be a whole number' };
-    }
-    updates.bus_number = busNumber.trim();
-  }
-
-  if (!isNaN(seatsTotal) && seatsTotal > 0) {
-    updates.seats_total = seatsTotal;
-    const booked = route.seats_total - route.seats_available;
-    updates.seats_available = Math.max(0, seatsTotal - booked);
-  }
-
-  if (Object.keys(updates).length === 0) return { error: 'No changes provided' };
-
   const hasActiveBookings = await checkActiveBookings(routeId);
   if (hasActiveBookings) {
-    return { error: 'Route has active bookings. You can only deactivate it, not edit its details.' };
+    return { error: 'A traveler already has an active or completed booking on this route. You can only deactivate it, not edit its details.' };
   }
+
+  const parsed = await parseAndValidateRouteForm(formData);
+  if ('error' in parsed) return { error: parsed.error };
+
+  const booked = Math.max(0, route.seats_total - route.seats_available);
+  const seatsAvailable = Math.max(0, parsed.fields.seats_total - booked);
 
   const { data, error } = await admin
     .from('routes')
-    .update(updates)
+    .update({
+      ...parsed.fields,
+      seats_available: seatsAvailable,
+    })
     .eq('id', routeId)
     .select()
     .single();
@@ -319,6 +305,8 @@ export async function updateRoute(routeId: string, formData: FormData) {
   }
 
   revalidatePath('/dashboard/routes');
+  revalidatePath('/search');
+  revalidatePath(`/booking/${routeId}`);
   return { data };
 }
 
