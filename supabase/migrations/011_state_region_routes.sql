@@ -69,7 +69,16 @@ CREATE INDEX idx_general_routes_active            ON public.general_routes (acti
 -- --------------------------------------------------------------------------
 
 ALTER TABLE public.routes
-  ADD COLUMN IF NOT EXISTS general_route_id uuid REFERENCES public.general_routes(id) ON DELETE RESTRICT;
+  ADD COLUMN IF NOT EXISTS general_route_id uuid;
+
+ALTER TABLE public.routes
+  DROP CONSTRAINT IF EXISTS routes_general_route_id_fkey;
+
+ALTER TABLE public.routes
+  ADD CONSTRAINT routes_general_route_id_fkey
+  FOREIGN KEY (general_route_id)
+  REFERENCES public.general_routes(id)
+  ON DELETE RESTRICT;
 
 CREATE INDEX IF NOT EXISTS idx_routes_general_route_id ON public.routes(general_route_id);
 
@@ -173,7 +182,7 @@ BEGIN
   -- Create the reservation with grace period (2 min after payment deadline).
   INSERT INTO public.bookings (
     route_id, traveler_id, seats_requested, status,
-    payment_expires_at, grace_expires_at, travel_date
+    payment_expires_at, grace_expires_at, travel_dateo
   )
   VALUES (
     p_route_id, p_traveler_id, p_seats, 'RESERVED',

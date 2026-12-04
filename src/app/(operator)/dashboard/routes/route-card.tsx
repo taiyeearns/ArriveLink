@@ -18,6 +18,7 @@ interface RouteCardProps {
     seats_total: number;
     seats_available: number;
     active: boolean;
+    vehicle_type?: string | null;
     bus_number: string | null;
     pickup_terminal: string | null;
     dropoff_terminal: string | null;
@@ -100,7 +101,8 @@ export function RouteCard({ route }: RouteCardProps) {
               {gr.origin_state} → {gr.destination_state}
             </p>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+            <Badge variant="muted">{route.vehicle_type || 'Bus'}</Badge>
             <Badge variant={tripConfig.variant}>{tripConfig.label}</Badge>
             {tripStatus !== 'completed' && (
               <Badge variant={route.active ? 'live' : 'muted'}>
@@ -147,7 +149,7 @@ export function RouteCard({ route }: RouteCardProps) {
           </div>
           {route.bus_number && (
             <div>
-              <p className="text-[10px] text-foreground/40 font-label">Bus #</p>
+              <p className="text-[10px] text-foreground/40 font-label">Vehicle #</p>
               <p className="font-mono text-sm text-foreground">{route.bus_number}</p>
             </div>
           )}

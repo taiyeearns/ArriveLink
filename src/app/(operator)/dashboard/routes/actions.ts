@@ -3,6 +3,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { VEHICLE_TYPES } from '@/lib/constants';
 
 async function getMyOperatorId(): Promise<string | null> {
   const supabase = await createClient();
@@ -102,6 +103,7 @@ export async function createRoute(formData: FormData) {
   const pickupAddress     = formData.get('pickup_address') as string;
   const dropoffTerminal   = formData.get('dropoff_terminal') as string;
   const dropoffAddress    = formData.get('dropoff_address') as string;
+  const vehicleType       = (formData.get('vehicle_type') as string)?.trim() || 'Bus';
   const busNumber         = formData.get('bus_number') as string;
   const fare              = parseFloat(formData.get('fare') as string);
   const departureTime     = formData.get('departure_time') as string;
@@ -118,10 +120,13 @@ export async function createRoute(formData: FormData) {
     return { error: 'Origin and destination cannot be the same' };
   }
   if (!pickupTerminal?.trim()) return { error: 'Pickup terminal is required' };
+  if (!VEHICLE_TYPES.includes(vehicleType as (typeof VEHICLE_TYPES)[number])) {
+    return { error: 'Select a valid vehicle type' };
+  }
   if (isNaN(fare) || fare < 0) return { error: 'Enter a valid fare amount' };
   if (!departureTime) return { error: 'Departure time is required' };
   if (isNaN(seatsTotal) || seatsTotal < 1) return { error: 'Enter a valid number of seats' };
-  if (!busNumber?.trim() || !/^\d+$/.test(busNumber.trim())) return { error: 'Bus number is required and must be a whole number' };
+  if (!busNumber?.trim() || !/^\d+$/.test(busNumber.trim())) return { error: 'Vehicle number is required and must be a whole number' };
 
   // Resolve or create the general_route
   const generalRouteId = await createOrFindGeneralRoute(
@@ -140,6 +145,7 @@ export async function createRoute(formData: FormData) {
       pickup_address: pickupAddress?.trim() || null,
       dropoff_terminal: dropoffTerminal?.trim() || null,
       dropoff_address: dropoffAddress?.trim() || null,
+      vehicle_type: vehicleType,
       bus_number: busNumber.trim(),
       fare,
       departure_time: departureTime,
@@ -153,7 +159,7 @@ export async function createRoute(formData: FormData) {
 
   if (error) {
     if (error.code === '23505' && error.message.includes('uq_operator_bus_number')) {
-      return { error: 'This bus number is already in use by another route.' };
+      return { error: 'This vehicle number is already in use by another route.' };
     }
     return { error: error.message };
   }
@@ -199,7 +205,7 @@ export async function duplicateRoute(routeId: string, newDepartureTime: string, 
   if (!operatorId) return { error: 'Not authorized' };
 
   if (!newBusNumber?.trim() || !/^\d+$/.test(newBusNumber.trim())) {
-    return { error: 'Bus number is required and must be a whole number' };
+    return { error: 'Vehicle number is required and must be a whole number' };
   }
 
   const admin = createAdminClient();
@@ -222,6 +228,7 @@ export async function duplicateRoute(routeId: string, newDepartureTime: string, 
       pickup_address: source.pickup_address,
       dropoff_terminal: source.dropoff_terminal,
       dropoff_address: source.dropoff_address,
+      vehicle_type: source.vehicle_type || 'Bus',
       bus_number: newBusNumber.trim(),
       fare: source.fare,
       departure_time: newDepartureTime,
@@ -234,7 +241,7 @@ export async function duplicateRoute(routeId: string, newDepartureTime: string, 
 
   if (error) {
     if (error.code === '23505' && error.message.includes('uq_operator_bus_number')) {
-      return { error: 'This bus number is already in use by another route.' };
+      return { error: 'This vehicle number is already in use by another route.' };
     }
     return { error: error.message };
   }
@@ -264,15 +271,22 @@ export async function updateRoute(routeId: string, formData: FormData) {
   const seatsTotal = parseInt(formData.get('seats_total') as string, 10);
   const pickupTerminal = formData.get('pickup_terminal') as string;
   const dropoffTerminal = formData.get('dropoff_terminal') as string;
+  const vehicleType = formData.get('vehicle_type') as string;
   const busNumber = formData.get('bus_number') as string;
 
   if (!isNaN(fare) && fare >= 0) updates.fare = fare;
   if (departureTime) updates.departure_time = departureTime;
   if (pickupTerminal?.trim()) updates.pickup_terminal = pickupTerminal.trim();
   if (dropoffTerminal?.trim()) updates.dropoff_terminal = dropoffTerminal.trim();
+  if (vehicleType) {
+    if (!VEHICLE_TYPES.includes(vehicleType as (typeof VEHICLE_TYPES)[number])) {
+      return { error: 'Select a valid vehicle type' };
+    }
+    updates.vehicle_type = vehicleType;
+  }
   if (busNumber !== undefined) {
     if (!busNumber?.trim() || !/^\d+$/.test(busNumber.trim())) {
-      return { error: 'Bus number is required and must be a whole number' };
+      return { error: 'Vehicle number is required and must be a whole number' };
     }
     updates.bus_number = busNumber.trim();
   }
@@ -299,7 +313,7 @@ export async function updateRoute(routeId: string, formData: FormData) {
 
   if (error) {
     if (error.code === '23505' && error.message.includes('uq_operator_bus_number')) {
-      return { error: 'This bus number is already in use by another route.' };
+      return { error: 'This vehicle number is already in use by another route.' };
     }
     return { error: error.message };
   }

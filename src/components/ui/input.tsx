@@ -6,6 +6,7 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   hint?: string;
+  showRequiredMark?: boolean;
 }
 
 function EyeIcon({ className }: { className?: string }) {
@@ -26,7 +27,7 @@ function EyeOffIcon({ className }: { className?: string }) {
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, hint, className = '', id, type, ...props }, ref) => {
+  ({ label, error, hint, showRequiredMark = false, className = '', id, type, ...props }, ref) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
     const isPasswordType = type === 'password';
     const [showPassword, setShowPassword] = useState(false);
@@ -41,6 +42,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             className="font-body text-sm font-medium text-foreground"
           >
             {label}
+            {showRequiredMark && (
+              <span className="text-emerald ml-0.5" aria-hidden="true">*</span>
+            )}
           </label>
         )}
         <div className="relative">

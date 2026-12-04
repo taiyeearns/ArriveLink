@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -14,6 +15,7 @@ interface DuplicateRouteModalProps {
 }
 
 export function DuplicateRouteModal({ routeId, originalTime, isOpen, onClose }: DuplicateRouteModalProps) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [nextBus, setNextBus] = useState('');
@@ -22,7 +24,7 @@ export function DuplicateRouteModal({ routeId, originalTime, isOpen, onClose }: 
     if (isOpen) {
       setError('');
       setLoading(false);
-      getNextAvailableBusNumber().then(num => {
+      getNextAvailableBusNumber().then((num) => {
         if (num) setNextBus(num);
       });
     }
@@ -48,6 +50,7 @@ export function DuplicateRouteModal({ routeId, originalTime, isOpen, onClose }: 
     }
 
     setLoading(false);
+    router.refresh();
     onClose();
   }
 
@@ -56,17 +59,18 @@ export function DuplicateRouteModal({ routeId, originalTime, isOpen, onClose }: 
       <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
         <Card className="shadow-2xl border-0 overflow-hidden">
           <CardContent className="pt-6 pb-6">
-            <h3 className="font-display text-lg font-bold text-foreground mb-1">Duplicate Route</h3>
+            <h3 className="font-display text-lg font-bold text-foreground mb-1">Duplicate Vehicle</h3>
             <p className="text-sm font-body text-foreground/50 mb-5">
-              Copy this route with a new time or bus number.
+              Copy this route with a new time or vehicle number.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <Input
-                label="Bus Number"
+                label="Vehicle Number"
                 name="bus_number"
                 type="number"
                 min="1"
+                showRequiredMark
                 required
                 value={nextBus}
                 onChange={(e) => setNextBus(e.target.value)}
@@ -75,13 +79,14 @@ export function DuplicateRouteModal({ routeId, originalTime, isOpen, onClose }: 
                 label="Departure Time"
                 name="departure_time"
                 type="time"
+                showRequiredMark
                 required
                 defaultValue={originalTime}
               />
 
               {error && (
-                <div className="p-3 rounded-xl bg-error-bg dark:bg-error-bg border border-error-border dark:border-error-border">
-                  <p className="text-sm text-error dark:text-error font-body">{error}</p>
+                <div className="p-3 rounded-xl bg-error-bg border border-error-border">
+                  <p className="text-sm text-error font-body">{error}</p>
                 </div>
               )}
 

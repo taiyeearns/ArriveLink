@@ -180,7 +180,7 @@ export default async function OperatorProfilePage({ params }: Props) {
                             <span>{gr?.destination_city}</span>
                           </div>
                           <p className="text-xs text-foreground/40 font-body">
-                            {gr?.origin_state} to {gr?.destination_state} &middot; Departs {fmtTime(r.departure_time)}
+                            {gr?.origin_state} to {gr?.destination_state} &middot; {r.vehicle_type || 'Bus'}{r.bus_number ? ` #${r.bus_number}` : ''} &middot; Departs {fmtTime(r.departure_time)}
                           </p>
                           {(r.pickup_terminal || r.dropoff_terminal) && (
                             <div className="flex flex-wrap gap-3 mt-1.5 text-[11px] text-foreground/35 font-body">

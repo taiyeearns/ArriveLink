@@ -20,6 +20,7 @@ export async function getOperatorProfile(id: string) {
     .from('routes')
     .select(`
       id, fare, departure_time, seats_available,
+      vehicle_type, bus_number,
       pickup_terminal, dropoff_terminal,
       general_route:general_routes!routes_general_route_id_fkey(
         origin_city, origin_state, destination_city, destination_state

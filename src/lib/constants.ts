@@ -13,6 +13,10 @@ export const RESERVATION_WINDOW_MINUTES = 7;
 export const GRACE_PERIOD_MINUTES = 2;
 export const MIN_BOOKING_DATE = '2026-12-10';
 
+// Supported operator vehicle types
+export const VEHICLE_TYPES = ['Bus', 'Minivan (Sienna)', 'SUV', 'Car'] as const;
+export type VehicleType = (typeof VEHICLE_TYPES)[number];
+
 // Cancellation limits
 export const MAX_CANCELLATIONS = 3;
 export const CANCELLATION_COOLDOWN_HOURS = 2;

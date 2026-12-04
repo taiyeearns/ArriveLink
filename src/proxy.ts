@@ -20,16 +20,40 @@ const ROLE_ALLOWED_PREFIXES: Record<string, string[]> = {
 };
 
 /**
- * Get the user's role from their JWT metadata.
- * This is synchronous and avoids a slow database fetch on every request.
+ * Resolve the user's role from JWT metadata first, falling back to public.users
+ * so users promoted directly in public.users (such as admin) still work even
+ * when auth user_metadata has not been updated yet.
  */
-function getUserRole(user: User | null): string | null {
+async function getUserRole(
+  user: User | null,
+  supabase: Awaited<ReturnType<typeof updateSession>>['supabase']
+): Promise<string | null> {
   if (!user) return null;
-  return user.user_metadata?.role || 'traveler';
+
+  const metaRole = user.user_metadata?.role;
+  if (metaRole === 'admin' || metaRole === 'operator_rep') {
+    return metaRole;
+  }
+
+  try {
+    const { data: profile } = await supabase
+      .from('users')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
+    if (profile?.role) {
+      return profile.role;
+    }
+  } catch {
+    // Fall back to metadata role when profile lookup fails
+  }
+
+  return metaRole || 'traveler';
 }
 
 export async function proxy(request: NextRequest) {
-  const { supabaseResponse, user } = await updateSession(request);
+  const { supabaseResponse, user, supabase } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
   // Root "/" is special: unauthenticated -> landing, authenticated -> role home
@@ -39,7 +63,7 @@ export async function proxy(request: NextRequest) {
       return NextResponse.rewrite(new URL('/landing', request.url));
     }
 
-    const role = getUserRole(user);
+    const role = await getUserRole(user, supabase);
     if (!role) {
       console.log(`[proxy] User ${user.id} role evaluates to null on / -> rewriting to landing`);
       return NextResponse.rewrite(new URL('/landing', request.url));
@@ -66,7 +90,7 @@ export async function proxy(request: NextRequest) {
   if (isPublicRoute) {
     // Redirect authenticated users away from auth pages (login/signup only)
     if (user && (pathname.startsWith('/login') || pathname.startsWith('/signup'))) {
-      const role = getUserRole(user);
+      const role = await getUserRole(user, supabase);
       if (role) {
         const home = ROLE_HOME[role] || '/';
         return NextResponse.redirect(new URL(home, request.url));
@@ -88,7 +112,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Get role
-  const role = getUserRole(user);
+  const role = await getUserRole(user, supabase);
 
   if (!role) {
     const loginUrl = new URL('/login', request.url);

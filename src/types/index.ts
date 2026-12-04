@@ -57,6 +57,7 @@ export interface Route {
   pickup_address: string | null;
   dropoff_terminal: string | null;
   dropoff_address: string | null;
+  vehicle_type?: string | null;
   bus_number: string | null;
   fare: number;
   departure_time: string;

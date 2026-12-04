@@ -116,9 +116,11 @@ export function SearchResultsList({ routes, travelDate }: SearchResultsListProps
         return (
           <Card key={route.id} className="hover:shadow-md transition-shadow">
             <CardContent className="py-4">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
                 <Badge variant="verified">{route.operator.business_name}</Badge>
-                {route.bus_number && <Badge variant="muted">Bus {route.bus_number}</Badge>}
+                <Badge variant="muted">
+                  {route.vehicle_type || 'Bus'}{route.bus_number ? ` #${route.bus_number}` : ''}
+                </Badge>
                 {avgRating && (
                   <Badge variant="location">
                     <svg className="w-3 h-3 text-amber-500 inline mr-0.5" fill="currentColor" viewBox="0 0 20 20">

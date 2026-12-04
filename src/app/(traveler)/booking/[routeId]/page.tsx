@@ -65,7 +65,12 @@ export default async function BookingPage({ params, searchParams }: Props) {
       {/* Route details */}
       <Card>
         <CardContent className="pt-5 pb-5">
-          <Badge variant="verified" className="mb-3">{route.operator.business_name}</Badge>
+          <div className="flex items-center gap-2 mb-3 flex-wrap">
+            <Badge variant="verified">{route.operator.business_name}</Badge>
+            <Badge variant="muted">
+              {route.vehicle_type || 'Bus'}{route.bus_number ? ` #${route.bus_number}` : ''}
+            </Badge>
+          </div>
 
           <div className="flex items-center gap-3 mb-1">
             <div className="flex-1">
