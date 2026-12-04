@@ -1,105 +1,215 @@
 import Link from 'next/link';
+import { LandingHeader } from '@/app/landing/landing-header';
+import { LandingFooter } from '@/app/landing/landing-footer';
 
 export const metadata = {
   title: 'Privacy Policy - ArriveLink',
-  description: 'How ArriveLink collects, uses, and protects your personal data.',
+  description: 'How ArriveLink Technologies Ltd collects, uses, stores, and protects your personal information.',
 };
+
+const SECTIONS = [
+  {
+    title: '1. Overview',
+    body: [
+      'ArriveLink Technologies Ltd ("ArriveLink", "we", "our", or "us") respects your privacy and is committed to protecting the personal data you share when searching routes, booking seats, or operating a transport fleet on our platform.',
+      'This Privacy Policy explains what information we collect, why we collect it, who we share it with, and how you can exercise control over your personal data.',
+    ],
+  },
+  {
+    title: '2. Information We Collect',
+    bullets: [
+      {
+        label: 'Account and profile details:',
+        text: 'Your full name, email address, phone number, and account role provided when you sign up or onboard as an operator representative.',
+      },
+      {
+        label: 'Booking and ticket records:',
+        text: 'Routes searched, travel dates, seat counts, pickup and drop-off terminals, ticket codes, boarding codes, and payment references.',
+      },
+      {
+        label: 'Support and enquiry messages:',
+        text: 'Information submitted through our contact page, support tickets, or booking disputes so our team can assist you.',
+      },
+      {
+        label: 'Technical and usage data:',
+        text: 'Basic device, browser, and session telemetry needed to keep accounts secure, maintain sign-in state, and improve platform reliability.',
+      },
+    ],
+  },
+  {
+    title: '3. How We Use Your Data',
+    bullets: [
+      {
+        label: 'Fulfilling bookings:',
+        text: 'To hold seats, process checkout transactions, issue digital tickets, and share passenger manifests with your selected transport operator.',
+      },
+      {
+        label: 'Service communications:',
+        text: 'To deliver booking confirmations, ticket receipts, reservation expiry notices, and responses to support enquiries.',
+      },
+      {
+        label: 'Safety and fraud prevention:',
+        text: 'To verify boarding codes, prevent unauthorized access, enforce cancellation cooldown rules, and resolve trip disputes.',
+      },
+      {
+        label: 'Platform improvements:',
+        text: 'To diagnose errors and improve search accuracy, schedules, and overall booking experience.',
+      },
+    ],
+  },
+  {
+    title: '4. When We Share Information',
+    intro: 'We do not sell, rent, or trade your personal data. We share necessary information only with:',
+    bullets: [
+      {
+        label: 'Transport operators:',
+        text: 'Your name, contact details, seat count, travel date, and boarding code so the carrier you booked can verify and complete your journey.',
+      },
+      {
+        label: 'Paystack:',
+        text: 'Our payment processor, which handles card and transfer transactions securely on PCI-DSS compliant infrastructure. ArriveLink does not store raw card numbers.',
+      },
+      {
+        label: 'Infrastructure and email providers:',
+        text: 'Trusted hosting, database authentication (Supabase), and transactional email delivery providers operating under strict security controls.',
+      },
+      {
+        label: 'Legal compliance:',
+        text: 'Where disclosure is reasonably required by Nigerian law, court order, or valid regulatory request.',
+      },
+    ],
+  },
+  {
+    title: '5. Security and Data Retention',
+    body: [
+      'We protect personal information using encrypted HTTPS connections, secure token-based authentication, and database access controls that restrict records to authorized users.',
+      'Account information is retained while your account remains active. Booking, payment, and ticket records may be retained for up to 24 months for dispute resolution, operator settlement audits, and statutory compliance.',
+    ],
+  },
+  {
+    title: '6. Your Rights and Choices',
+    bullets: [
+      {
+        label: 'Access and updates:',
+        text: 'You can view and update your account profile details directly inside your dashboard at any time.',
+      },
+      {
+        label: 'Account deletion:',
+        text: 'You can request deletion or correction of your personal data by emailing arrivelink@gmail.com.',
+      },
+      {
+        label: 'Privacy enquiries:',
+        text: 'Questions about how your data is handled can be sent to arrivelink@gmail.com or via WhatsApp Support.',
+      },
+    ],
+  },
+  {
+    title: '7. Updates to This Policy',
+    body: [
+      'We may update this Privacy Policy as ArriveLink introduces new features or regulatory requirements change. The updated date at the top of this page reflects the most recent revision.',
+    ],
+  },
+];
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-mist to-white dark:from-dark-surface dark:to-dark-bg">
-      <div className="flex-1 max-w-2xl w-full mx-auto px-5 pt-10 pb-6 flex flex-col">
-        <div className="flex-1">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-8">
-          <Link href="/" className="w-8 h-8 rounded-full bg-white dark:bg-dark-surface border border-mist dark:border-white/10 flex items-center justify-center hover:bg-muted-bg dark:hover:bg-white/5 transition-colors">
-            <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </Link>
-          <h1 className="font-display text-xl font-bold text-foreground">Privacy Policy</h1>
+    <div className="min-h-screen flex flex-col bg-white dark:bg-dark-bg">
+      <LandingHeader />
+
+      {/* Header Banner */}
+      <section className="bg-forest dark:bg-dark-surface pt-32 pb-14 px-5">
+        <div className="max-w-4xl mx-auto">
+          <p className="text-emerald text-xs uppercase tracking-widest font-semibold font-body mb-3">
+            Legal
+          </p>
+          <h1 className="font-display text-3xl sm:text-5xl text-white font-bold mb-3 leading-tight">
+            Privacy Policy
+          </h1>
+          <p className="text-white/60 font-body text-sm sm:text-base max-w-2xl">
+            How ArriveLink collects, uses, and safeguards your information across the platform.
+          </p>
+          <p className="text-white/40 font-body text-xs mt-4">
+            Last updated: December 2026
+          </p>
         </div>
+      </section>
 
-        <p className="text-xs text-foreground/40 font-body mb-6">Last updated: July 2026</p>
+      {/* Content */}
+      <main className="flex-1 max-w-4xl mx-auto w-full px-5 py-14">
+        <div className="space-y-8">
+          {SECTIONS.map((section) => (
+            <section
+              key={section.title}
+              className="p-6 sm:p-8 rounded-2xl border border-mist dark:border-white/10 bg-white dark:bg-dark-surface"
+            >
+              <h2 className="font-display text-lg sm:text-xl font-bold text-foreground mb-3">
+                {section.title}
+              </h2>
+              {section.intro && (
+                <p className="font-body text-sm sm:text-base text-foreground/75 leading-relaxed mb-3">
+                  {section.intro}
+                </p>
+              )}
+              {section.body && (
+                <div className="space-y-3">
+                  {section.body.map((paragraph, i) => (
+                    <p key={i} className="font-body text-sm sm:text-base text-foreground/75 leading-relaxed">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              )}
+              {section.bullets && (
+                <ul className="space-y-2.5 mt-2">
+                  {section.bullets.map((item) => (
+                    <li key={item.label} className="flex items-start gap-2.5 font-body text-sm sm:text-base text-foreground/75 leading-relaxed">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald mt-2 shrink-0" />
+                      <span>
+                        <strong className="font-semibold text-foreground">{item.label}</strong>{' '}
+                        {item.text}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
 
-        <div className="space-y-5 font-body text-sm text-foreground/60 dark:text-foreground/70 leading-relaxed">
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">1. Information We Collect</h2>
-            <ul className="list-disc pl-5 space-y-1.5">
-              <li><span className="font-medium text-foreground">Account information:</span> name, email address, phone number provided during registration.</li>
-              <li><span className="font-medium text-foreground">Booking data:</span> routes searched, seats booked, payment references.</li>
-              <li><span className="font-medium text-foreground">Usage data:</span> pages visited, device type, and browser information for platform improvement.</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">2. How We Use Your Data</h2>
-            <ul className="list-disc pl-5 space-y-1.5">
-              <li>To process bookings and payments.</li>
-              <li>To generate and deliver e-tickets.</li>
-              <li>To communicate booking updates, confirmations, and support.</li>
-              <li>To improve the Platform and user experience.</li>
-              <li>To prevent fraud and enforce our Terms of Service.</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">3. Data Sharing</h2>
-            <p>
-              We share your data only with:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 mt-2">
-              <li><span className="font-medium text-foreground">Transport operators:</span> your name, contact, and booking details so they can fulfil your trip.</li>
-              <li><span className="font-medium text-foreground">Paystack:</span> payment information for secure transaction processing.</li>
-              <li><span className="font-medium text-foreground">Supabase:</span> data storage and authentication services.</li>
-            </ul>
-            <p className="mt-2">We do not sell your personal data to third parties.</p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">4. Data Security</h2>
-            <p>
-              We use industry-standard security measures including encrypted connections (HTTPS), secure authentication, and row-level database security to protect your data. However, no system is 100% secure.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">5. Data Retention</h2>
-            <p>
-              We retain your account and booking data for as long as your account is active. Booking records may be kept for up to 2 years for dispute resolution and compliance purposes.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">6. Your Rights</h2>
-            <ul className="list-disc pl-5 space-y-1.5">
-              <li>You can view and update your profile information at any time.</li>
-              <li>You can request deletion of your account by contacting us.</li>
-              <li>You can raise data-related concerns at{' '}
-                <a href="mailto:privacy@arrivelink.com" className="text-emerald font-medium hover:text-pine transition-colors">
-                  privacy@arrivelink.com
-                </a>.
-              </li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">7. Changes</h2>
-            <p>
-              We may update this policy periodically. Significant changes will be communicated via the Platform or email.
-            </p>
-          </section>
+          {/* Contact Box */}
+          <div className="p-6 sm:p-8 rounded-2xl bg-mist/60 dark:bg-emerald/10 border border-emerald/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="font-display text-base font-bold text-foreground mb-1">
+                Questions about your privacy?
+              </p>
+              <p className="font-body text-sm text-foreground/70">
+                Email us at{' '}
+                <a href="mailto:arrivelink@gmail.com" className="text-pine dark:text-emerald font-semibold hover:underline">
+                  arrivelink@gmail.com
+                </a>{' '}
+                or reach support on WhatsApp.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                href="/terms"
+                className="px-4 py-2.5 rounded-xl border border-mist dark:border-white/15 bg-white dark:bg-dark-surface text-sm font-semibold font-body text-foreground hover:border-emerald transition-colors"
+              >
+                Terms of Service
+              </Link>
+              <a
+                href="https://wa.me/2348163626748"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 rounded-xl bg-forest text-white text-sm font-semibold font-body hover:bg-pine transition-colors"
+              >
+                WhatsApp Support
+              </a>
+            </div>
+          </div>
         </div>
+      </main>
 
-        </div>
-
-        {/* Footer links */}
-        <div className="mt-10 pt-6 border-t border-mist dark:border-white/5 flex items-center justify-center gap-6 text-xs text-foreground/40 font-body">
-          <Link href="/about" className="hover:text-foreground transition-colors">About</Link>
-          <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
-          <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
-        </div>
-      </div>
+      <LandingFooter />
     </div>
   );
 }

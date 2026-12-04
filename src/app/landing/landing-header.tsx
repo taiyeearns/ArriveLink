@@ -6,6 +6,7 @@ import { Logo } from '@/components/ui/logo';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 const NAV_LINKS = [
+  { href: '/about', label: 'About' },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/contact', label: 'For Operators' },
 ];

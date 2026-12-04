@@ -325,7 +325,7 @@ export default async function LandingPage() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Link
-                    href="/onboarding?role=operator"
+                    href="/contact?subject=List%20my%20transport%20company"
                     className="flex-1 flex items-center justify-center px-6 py-4 bg-white text-forest rounded-2xl font-body font-bold text-base hover:bg-white/90 transition-all shadow-lg active:scale-[0.98]"
                   >
                     List Your Company

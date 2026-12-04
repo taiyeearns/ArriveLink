@@ -1,99 +1,181 @@
 import Link from 'next/link';
+import { LandingHeader } from '@/app/landing/landing-header';
+import { LandingFooter } from '@/app/landing/landing-footer';
 
 export const metadata = {
-  title: 'Terms of Service - ArriveLink',
-  description: 'Terms and conditions for using ArriveLink.',
+  title: 'Terms and Conditions - ArriveLink',
+  description: 'Terms and conditions governing the use of the ArriveLink intercity transport booking platform.',
 };
+
+const SECTIONS = [
+  {
+    title: '1. Acceptance of Terms',
+    body: [
+      'By accessing or using ArriveLink ("the Platform"), operated by ArriveLink Technologies Ltd, you agree to comply with and be bound by these Terms and Conditions. If you do not agree to these terms, please do not use the Platform.',
+    ],
+  },
+  {
+    title: '2. Platform Role',
+    body: [
+      'ArriveLink is a digital transport marketplace and booking platform that connects travelers with independent, verified transport operators across Nigeria. ArriveLink does not own or operate commercial buses or motor parks directly; each journey is fulfilled by the transport company listed on your booking.',
+    ],
+  },
+  {
+    title: '3. Seat Reservations and Payments',
+    bullets: [
+      {
+        label: '15-minute seat hold:',
+        text: 'When you reserve seats on a route, those seats are held for 15 minutes while you complete payment. Unpaid reservations expire automatically after 15 minutes and return to public availability.',
+      },
+      {
+        label: 'Pricing and convenience fee:',
+        text: 'Fares displayed on ArriveLink are set by the transport operator. A 1% platform convenience fee is added per transaction to cover booking infrastructure and digital ticketing.',
+      },
+      {
+        label: 'Payment processing:',
+        text: 'All online payments are processed securely through Paystack. E-tickets and 6-character boarding codes are issued immediately upon verified payment.',
+      },
+    ],
+  },
+  {
+    title: '4. Cancellations and No-Refund Policy',
+    bullets: [
+      {
+        label: 'Before payment:',
+        text: 'You may cancel a reserved, unpaid booking before completing payment. Repeated cancellations (3 or more consecutive cancellations) trigger a temporary booking cooldown to prevent seat hoarding.',
+      },
+      {
+        label: 'No-Refund Policy:',
+        text: 'All confirmed and paid bookings on ArriveLink are final and strictly non-refundable. Both ticket fares and the 1% convenience fee cannot be refunded once payment has been completed and your seat is confirmed.',
+      },
+      {
+        label: 'Punctuality at departure:',
+        text: 'Please arrive at your designated pickup terminal before the scheduled departure time with your e-ticket and boarding code ready. Missed departures are not eligible for refunds.',
+      },
+    ],
+  },
+  {
+    title: '5. User Accounts and Conduct',
+    body: [
+      'You are responsible for maintaining the confidentiality of your account credentials and providing accurate name and contact details during registration and booking.',
+      'We reserve the right to suspend or terminate accounts involved in fraudulent bookings, chargeback abuse, false dispute claims, or violation of these terms.',
+    ],
+  },
+  {
+    title: '6. Transport Operator Responsibilities and Disputes',
+    body: [
+      'Independent transport operators are responsible for vehicle safety, roadworthiness, driver conduct, pickup and drop-off terminals, and adherence to published departure times.',
+      'If a major service issue occurs during your trip, you may submit a booking dispute from your Trip History page or reach out to ArriveLink Support so we can review the matter with the operator.',
+    ],
+  },
+  {
+    title: '7. Limitation of Liability',
+    body: [
+      'The Platform is provided on an "as is" and "as available" basis. To the fullest extent permitted by applicable law, ArriveLink Technologies Ltd is not liable for indirect, incidental, or consequential losses resulting from carrier delays, route disruptions, or third-party service interruptions.',
+    ],
+  },
+  {
+    title: '8. Governing Law and Updates',
+    body: [
+      'These Terms and Conditions are governed by the laws of the Federal Republic of Nigeria. We may revise these terms from time to time; continued use of ArriveLink after an update indicates acceptance of the revised terms.',
+    ],
+  },
+];
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-mist to-white dark:from-dark-surface dark:to-dark-bg">
-      <div className="flex-1 max-w-2xl w-full mx-auto px-5 pt-10 pb-6 flex flex-col">
-        <div className="flex-1">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-8">
-          <Link href="/" className="w-8 h-8 rounded-full bg-white dark:bg-dark-surface border border-mist dark:border-white/10 flex items-center justify-center hover:bg-muted-bg dark:hover:bg-white/5 transition-colors">
-            <svg className="w-4 h-4 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </Link>
-          <h1 className="font-display text-xl font-bold text-foreground">Terms of Service</h1>
+    <div className="min-h-screen flex flex-col bg-white dark:bg-dark-bg">
+      <LandingHeader />
+
+      {/* Header Banner */}
+      <section className="bg-forest dark:bg-dark-surface pt-32 pb-14 px-5">
+        <div className="max-w-4xl mx-auto">
+          <p className="text-emerald text-xs uppercase tracking-widest font-semibold font-body mb-3">
+            Legal
+          </p>
+          <h1 className="font-display text-3xl sm:text-5xl text-white font-bold mb-3 leading-tight">
+            Terms &amp; Conditions
+          </h1>
+          <p className="text-white/60 font-body text-sm sm:text-base max-w-2xl">
+            Rules governing seat reservations, payments, boarding, and platform use on ArriveLink.
+          </p>
+          <p className="text-white/40 font-body text-xs mt-4">
+            Last updated: December 2026
+          </p>
         </div>
+      </section>
 
-        <p className="text-xs text-foreground/40 font-body mb-6">Last updated: July 2026</p>
+      {/* Content */}
+      <main className="flex-1 max-w-4xl mx-auto w-full px-5 py-14">
+        <div className="space-y-8">
+          {SECTIONS.map((section) => (
+            <section
+              key={section.title}
+              className="p-6 sm:p-8 rounded-2xl border border-mist dark:border-white/10 bg-white dark:bg-dark-surface"
+            >
+              <h2 className="font-display text-lg sm:text-xl font-bold text-foreground mb-3">
+                {section.title}
+              </h2>
+              {section.body && (
+                <div className="space-y-3">
+                  {section.body.map((paragraph, i) => (
+                    <p key={i} className="font-body text-sm sm:text-base text-foreground/75 leading-relaxed">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              )}
+              {section.bullets && (
+                <ul className="space-y-2.5 mt-2">
+                  {section.bullets.map((item) => (
+                    <li key={item.label} className="flex items-start gap-2.5 font-body text-sm sm:text-base text-foreground/75 leading-relaxed">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald mt-2 shrink-0" />
+                      <span>
+                        <strong className="font-semibold text-foreground">{item.label}</strong>{' '}
+                        {item.text}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
 
-        <div className="space-y-5 font-body text-sm text-foreground/60 dark:text-foreground/70 leading-relaxed">
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">1. Acceptance of Terms</h2>
-            <p>
-              By accessing or using ArriveLink (&quot;the Platform&quot;), you agree to be bound by these Terms of Service. If you do not agree, do not use the Platform.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">2. The Service</h2>
-            <p>
-              ArriveLink is a booking platform that connects travelers with independent transport operators. We do not operate buses or provide transport services directly. We facilitate seat reservations and payments between travelers and operators.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">3. Bookings & Payments</h2>
-            <ul className="list-disc pl-5 space-y-1.5">
-              <li>When you reserve a seat, it is held for 15 minutes while you complete payment.</li>
-              <li>If payment is not completed within the reservation window, your booking expires and the seat is released.</li>
-              <li>A non-refundable convenience fee of ₦200 is charged per transaction.</li>
-              <li>All payments are processed securely through Paystack.</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">4. Cancellations</h2>
-            <ul className="list-disc pl-5 space-y-1.5">
-              <li>You may cancel a reserved (unpaid) booking at any time.</li>
-              <li>Excessive cancellations (3 or more in succession) may result in a temporary booking cooldown.</li>
-              <li>Paid bookings cannot be cancelled through the platform. Contact the operator directly for refund requests.</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">5. User Accounts</h2>
-            <p>
-              You are responsible for maintaining the security of your account. You must provide accurate information during registration. We reserve the right to suspend accounts that violate these terms.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">6. Operator Responsibility</h2>
-            <p>
-              Transport operators are independent businesses. ArriveLink is not responsible for delays, cancellations, vehicle conditions, or any issues arising from the transport service itself. Disputes between travelers and operators should be raised through the Platform&apos;s dispute mechanism.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">7. Limitation of Liability</h2>
-            <p>
-              ArriveLink is provided &quot;as is&quot;. We are not liable for any direct, indirect, or consequential damages arising from your use of the Platform or the transport services booked through it.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-base font-bold text-foreground mb-2">8. Changes to Terms</h2>
-            <p>
-              We may update these terms from time to time. Continued use of the Platform after changes constitutes acceptance.
-            </p>
-          </section>
+          {/* Contact Box */}
+          <div className="p-6 sm:p-8 rounded-2xl bg-mist/60 dark:bg-emerald/10 border border-emerald/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p className="font-display text-base font-bold text-foreground mb-1">
+                Need clarification on these terms?
+              </p>
+              <p className="font-body text-sm text-foreground/70">
+                Contact us at{' '}
+                <a href="mailto:arrivelink@gmail.com" className="text-pine dark:text-emerald font-semibold hover:underline">
+                  arrivelink@gmail.com
+                </a>{' '}
+                or chat with support on WhatsApp.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                href="/privacy"
+                className="px-4 py-2.5 rounded-xl border border-mist dark:border-white/15 bg-white dark:bg-dark-surface text-sm font-semibold font-body text-foreground hover:border-emerald transition-colors"
+              >
+                Privacy Policy
+              </Link>
+              <a
+                href="https://wa.me/2348163626748"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 rounded-xl bg-forest text-white text-sm font-semibold font-body hover:bg-pine transition-colors"
+              >
+                WhatsApp Support
+              </a>
+            </div>
+          </div>
         </div>
+      </main>
 
-        </div>
-
-        {/* Footer links */}
-        <div className="mt-10 pt-6 border-t border-mist dark:border-white/5 flex items-center justify-center gap-6 text-xs text-foreground/40 font-body">
-          <Link href="/about" className="hover:text-foreground transition-colors">About</Link>
-          <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
-          <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
-        </div>
-      </div>
+      <LandingFooter />
     </div>
   );
 }

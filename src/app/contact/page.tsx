@@ -12,19 +12,24 @@ export default function ContactPage() {
   return (
     <div className="flex flex-col min-h-screen bg-white dark:bg-dark-bg">
       <LandingHeader />
-      <main className="flex-1 pt-24 pb-20 px-5">
-        <div className="max-w-5xl mx-auto">
 
-          {/* Header */}
-          <div className="text-center mb-14">
-            <p className="text-emerald text-sm uppercase tracking-widest font-semibold font-body mb-4">Get In Touch</p>
-            <h1 className="font-display text-4xl sm:text-5xl text-forest dark:text-white mb-5 leading-tight">
-              Let&apos;s work together.
-            </h1>
-            <p className="text-forest/55 dark:text-white/50 font-body text-lg max-w-xl mx-auto">
-              Want to list your transport company on ArriveLink? Have a question? Send us a message and we will get back to you within 24 hours.
-            </p>
-          </div>
+      {/* Header Banner */}
+      <section className="bg-forest dark:bg-dark-surface pt-32 pb-14 px-5">
+        <div className="max-w-5xl mx-auto text-center">
+          <p className="text-emerald text-xs uppercase tracking-widest font-semibold font-body mb-3">
+            Get In Touch
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl text-white font-bold mb-4 leading-tight">
+            Let&apos;s work together.
+          </h1>
+          <p className="text-white/70 font-body text-base sm:text-lg max-w-xl mx-auto">
+            Want to list your transport company on ArriveLink? Have a question? Send us a message and we will get back to you within 24 hours.
+          </p>
+        </div>
+      </section>
+
+      <main className="flex-1 pt-14 pb-20 px-5">
+        <div className="max-w-5xl mx-auto">
 
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-10">
 
@@ -40,6 +45,18 @@ export default function ContactPage() {
                   label: 'Email us',
                   value: 'arrivelink@gmail.com',
                   href: 'mailto:arrivelink@gmail.com',
+                  external: false,
+                },
+                {
+                  icon: (
+                    <svg className="w-5 h-5 text-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                  ),
+                  label: 'WhatsApp Support',
+                  value: '+234 816 362 6748',
+                  href: 'https://wa.me/2348163626748',
+                  external: true,
                 },
                 {
                   icon: (
@@ -50,6 +67,7 @@ export default function ContactPage() {
                   label: 'Response time',
                   value: 'Within 24 hours',
                   href: null,
+                  external: false,
                 },
                 {
                   icon: (
@@ -60,6 +78,7 @@ export default function ContactPage() {
                   label: 'Based in',
                   value: 'Nigeria',
                   href: null,
+                  external: false,
                 },
               ].map((item) => (
                 <div key={item.label} className="flex items-start gap-4">
@@ -69,7 +88,14 @@ export default function ContactPage() {
                   <div>
                     <p className="text-xs text-forest/40 dark:text-white/40 font-body uppercase tracking-widest mb-0.5">{item.label}</p>
                     {item.href ? (
-                      <a href={item.href} className="text-sm font-medium text-forest dark:text-white font-body hover:text-emerald transition-colors">{item.value}</a>
+                      <a
+                        href={item.href}
+                        target={item.external ? '_blank' : undefined}
+                        rel={item.external ? 'noopener noreferrer' : undefined}
+                        className="text-sm font-medium text-forest dark:text-white font-body hover:text-emerald transition-colors"
+                      >
+                        {item.value}
+                      </a>
                     ) : (
                       <p className="text-sm font-medium text-forest dark:text-white font-body">{item.value}</p>
                     )}
