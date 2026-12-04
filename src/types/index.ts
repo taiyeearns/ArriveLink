@@ -22,6 +22,9 @@ export interface User {
 export interface Operator {
   id: string;
   business_name: string;
+  tagline?: string | null;
+  bio?: string | null;
+  logo_url?: string | null;
   status: OperatorStatus;
   onboarded_at: string;
   created_at: string;

@@ -2,20 +2,56 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 
+export interface OperatorProfileRoute {
+  id: string;
+  fare: number;
+  departure_time: string;
+  seats_available: number;
+  vehicle_type: string | null;
+  bus_number: string | null;
+  pickup_terminal: string | null;
+  dropoff_terminal: string | null;
+  general_route: {
+    origin_city: string;
+    origin_state: string;
+    destination_city: string;
+    destination_state: string;
+  } | null;
+}
+
+export interface OperatorProfileRating {
+  id: string;
+  stars: number;
+  created_at: string;
+}
+
+export interface OperatorProfile {
+  id: string;
+  business_name: string;
+  tagline: string | null;
+  bio: string | null;
+  logo_url: string | null;
+  status: string;
+  created_at: string;
+  routes: OperatorProfileRoute[];
+  ratings: OperatorProfileRating[];
+  avgRating: number | null;
+}
+
 /** Full profile for a single operator public page */
-export async function getOperatorProfile(id: string) {
+export async function getOperatorProfile(id: string): Promise<OperatorProfile | null> {
   const admin = createAdminClient();
 
+  // Select '*' so missing optional columns (such as logo_url prior to migration) never error
   const { data: op, error } = await admin
     .from('operators')
-    .select('id, business_name, tagline, bio, status, created_at')
+    .select('*')
     .eq('id', id)
     .eq('status', 'active')
     .single();
 
   if (error || !op) return null;
 
-  // Fetch routes with corridor info
   const { data: routes } = await admin
     .from('routes')
     .select(`
@@ -31,19 +67,30 @@ export async function getOperatorProfile(id: string) {
     .gt('seats_available', 0)
     .order('departure_time');
 
-  // Fetch ratings
   const { data: ratings } = await admin
     .from('ratings')
-    .select('stars, comment, created_at, user_id')
+    .select('id, stars, created_at')
     .eq('operator_id', id)
     .order('created_at', { ascending: false })
     .limit(20);
 
-  const avgRating = ratings && ratings.length > 0
-    ? ratings.reduce((s, r) => s + r.stars, 0) / ratings.length
+  const validRatings: OperatorProfileRating[] = ratings ?? [];
+  const avgRating = validRatings.length > 0
+    ? validRatings.reduce((sum, r) => sum + r.stars, 0) / validRatings.length
     : null;
 
-  return { ...op, routes: routes || [], ratings: ratings || [], avgRating };
+  return {
+    id: op.id,
+    business_name: op.business_name,
+    tagline: op.tagline ?? null,
+    bio: op.bio ?? null,
+    logo_url: (op as { logo_url?: string | null }).logo_url ?? null,
+    status: op.status,
+    created_at: op.created_at,
+    routes: (routes ?? []) as unknown as OperatorProfileRoute[],
+    ratings: validRatings,
+    avgRating,
+  };
 }
 
 /** All active operators for the partner carousel */
@@ -52,9 +99,14 @@ export async function getPartnerOperators() {
 
   const { data } = await admin
     .from('operators')
-    .select('id, business_name, tagline, status')
+    .select('*')
     .eq('status', 'active')
     .order('created_at', { ascending: true });
 
-  return data || [];
+  return (data ?? []).map((op) => ({
+    id: op.id,
+    business_name: op.business_name,
+    tagline: op.tagline ?? null,
+    logo_url: (op as { logo_url?: string | null }).logo_url ?? null,
+  }));
 }

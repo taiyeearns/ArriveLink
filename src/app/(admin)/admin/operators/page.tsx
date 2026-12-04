@@ -2,7 +2,9 @@ import { getOperators } from './actions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import Image from 'next/image';
 import { CreateOperatorForm } from './create-form';
+import { getPartnerLogo } from '@/lib/partners';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,41 +50,56 @@ export default async function AdminOperatorsPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {operators.map((op) => (
-            <Link key={op.id} href={`/admin/operators/${op.id}`}>
-              <Card className="hover:shadow-md transition-shadow cursor-pointer">
-                <CardContent className="py-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-forest/10 flex items-center justify-center">
-                        <span className="font-display text-sm font-bold text-foreground">
-                          {op.business_name.charAt(0).toUpperCase()}
-                        </span>
+          {operators.map((op) => {
+            const logoSrc = getPartnerLogo(op.business_name, (op as { logo_url?: string | null }).logo_url);
+            return (
+              <Link key={op.id} href={`/admin/operators/${op.id}`} className="block">
+                <Card className="hover:shadow-md transition-shadow cursor-pointer">
+                  <CardContent className="py-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        {logoSrc ? (
+                          <div className="w-12 h-10 rounded-xl bg-white border border-mist dark:border-white/10 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                            <Image
+                              src={logoSrc}
+                              alt={op.business_name}
+                              width={48}
+                              height={32}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                        ) : (
+                          <div className="w-10 h-10 rounded-xl bg-forest/10 dark:bg-white/5 flex items-center justify-center shrink-0">
+                            <span className="font-display text-sm font-bold text-foreground">
+                              {op.business_name.charAt(0).toUpperCase()}
+                            </span>
+                          </div>
+                        )}
+                        <div>
+                          <h3 className="font-display text-sm font-semibold text-foreground">
+                            {op.business_name}
+                          </h3>
+                          <p className="text-xs text-foreground/40 font-body">
+                            Onboarded {new Date(op.onboarded_at).toLocaleDateString('en-NG', {
+                              month: 'short', day: 'numeric', year: 'numeric',
+                            })}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-display text-sm font-semibold text-foreground">
-                          {op.business_name}
-                        </h3>
-                        <p className="text-xs text-foreground/40 font-body">
-                          Onboarded {new Date(op.onboarded_at).toLocaleDateString('en-NG', { 
-                            month: 'short', day: 'numeric', year: 'numeric' 
-                          })}
-                        </p>
+                      <div className="flex items-center gap-3">
+                        <Badge variant={statusVariant(op.status)}>
+                          {op.status}
+                        </Badge>
+                        <svg className="w-4 h-4 text-foreground/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <Badge variant={statusVariant(op.status)}>
-                        {op.status}
-                      </Badge>
-                      <svg className="w-4 h-4 text-foreground/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>

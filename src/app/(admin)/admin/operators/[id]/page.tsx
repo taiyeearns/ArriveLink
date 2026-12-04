@@ -6,6 +6,8 @@ import { EditOperatorForm } from './edit-form';
 import { CreateRepForm } from './create-rep-form';
 import { DeleteRepButton } from './delete-rep-button';
 import { BankAccountPanel } from './bank-account-panel';
+import { getPartnerLogo } from '@/lib/partners';
+import Image from 'next/image';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -19,27 +21,55 @@ export default async function OperatorDetailPage({ params }: Props) {
     getOperatorBankAccount(id),
   ]);
 
+  const logoSrc = getPartnerLogo(operator.business_name, (operator as { logo_url?: string | null }).logo_url);
+
   return (
     <div className="space-y-6">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm font-body">
-        <Link href="/admin/operators" className="text-foreground/40 hover:text-foreground transition-colors">
-          Operators
-        </Link>
-        <svg className="w-3.5 h-3.5 text-foreground/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-        <span className="text-foreground font-medium">{operator.business_name}</span>
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-2 text-sm font-body">
+          <Link href="/admin/operators" className="text-foreground/40 hover:text-foreground transition-colors">
+            Operators
+          </Link>
+          <svg className="w-3.5 h-3.5 text-foreground/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+          <span className="text-foreground font-medium">{operator.business_name}</span>
+        </div>
+        {operator.status === 'active' && (
+          <Link
+            href={`/operators/${operator.id}`}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold font-body text-emerald hover:underline"
+          >
+            View Public Profile
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </Link>
+        )}
       </div>
 
       {/* Operator info */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-forest/10 flex items-center justify-center">
-            <span className="font-display text-xl font-bold text-foreground">
-              {operator.business_name.charAt(0).toUpperCase()}
-            </span>
-          </div>
+          {logoSrc ? (
+            <div className="w-16 h-14 rounded-2xl bg-white border border-mist dark:border-white/10 p-2 flex items-center justify-center shrink-0 overflow-hidden">
+              <Image
+                src={logoSrc}
+                alt={operator.business_name}
+                width={64}
+                height={48}
+                className="w-full h-full object-contain"
+              />
+            </div>
+          ) : (
+            <div className="w-14 h-14 rounded-2xl bg-forest/10 dark:bg-white/5 flex items-center justify-center shrink-0">
+              <span className="font-display text-xl font-bold text-foreground">
+                {operator.business_name.charAt(0).toUpperCase()}
+              </span>
+            </div>
+          )}
           <div>
             <h1 className="font-display text-2xl font-bold text-foreground">
               {operator.business_name}
@@ -92,7 +122,13 @@ export default async function OperatorDetailPage({ params }: Props) {
             </div>
           ) : (
             <div className="space-y-3">
-              {reps.map((rep: any) => (
+              {(reps as Array<{
+                id: string;
+                user_id: string;
+                email: string | null;
+                phone: string | null;
+                user: { name?: string | null; email?: string | null } | null;
+              }>).map((rep) => (
                 <div
                   key={rep.id}
                   className="flex items-center justify-between p-3 rounded-xl border border-mist bg-muted-bg/50"

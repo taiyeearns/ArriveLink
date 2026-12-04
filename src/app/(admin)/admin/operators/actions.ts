@@ -1,7 +1,55 @@
 'use server';
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+
+const LOGO_BUCKET = 'operator-logos';
+const MAX_LOGO_BYTES = 4 * 1024 * 1024;
+const ALLOWED_LOGO_TYPES: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+};
+
+/** Ensure the current authenticated user is an admin before mutating operator profiles */
+async function requireAdmin(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return 'Not authenticated';
+
+  if (user.user_metadata?.role === 'admin') return null;
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin
+    .from('users')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+
+  if (profile?.role === 'admin') return null;
+  return 'Admin access required';
+}
+
+function extractBucketObjectPath(publicUrl: string | null | undefined): string | null {
+  if (!publicUrl) return null;
+  const marker = `/storage/v1/object/public/${LOGO_BUCKET}/`;
+  const idx = publicUrl.indexOf(marker);
+  if (idx === -1) return null;
+  return decodeURIComponent(publicUrl.slice(idx + marker.length).split('?')[0]);
+}
+
+async function ensureLogoBucket(admin: ReturnType<typeof createAdminClient>) {
+  const { data: bucket } = await admin.storage.getBucket(LOGO_BUCKET);
+  if (bucket) return null;
+
+  const { error } = await admin.storage.createBucket(LOGO_BUCKET, {
+    public: true,
+    fileSizeLimit: MAX_LOGO_BYTES,
+    allowedMimeTypes: Object.keys(ALLOWED_LOGO_TYPES),
+  });
+  return error?.message ?? null;
+}
 
 // --------------------------------------------------------------------------
 // Operators
@@ -54,18 +102,80 @@ export async function createOperator(formData: FormData) {
 }
 
 export async function updateOperator(id: string, formData: FormData) {
-  const businessName = formData.get('business_name') as string;
-  const status = formData.get('status') as string;
+  const authError = await requireAdmin();
+  if (authError) return { error: authError };
 
-  const updates: Record<string, string> = {};
-  if (businessName?.trim()) updates.business_name = businessName.trim();
-  if (status) updates.status = status;
+  const businessName = (formData.get('business_name') as string | null)?.trim() ?? '';
+  const status = (formData.get('status') as string | null)?.trim() ?? '';
+  const tagline = (formData.get('tagline') as string | null)?.trim() || null;
+  const bio = (formData.get('bio') as string | null)?.trim() || null;
+  const removeLogo = formData.get('remove_logo') === 'true';
+  const logoEntry = formData.get('logo');
+  const logoFile = logoEntry instanceof File && logoEntry.size > 0 ? logoEntry : null;
 
-  if (Object.keys(updates).length === 0) {
-    return { error: 'No changes provided' };
+  if (!businessName) {
+    return { error: 'Business name is required' };
   }
 
   const supabase = createAdminClient();
+
+  // Fetch existing row so we know the prior logo_url if replaced/removed
+  const { data: existing, error: fetchError } = await supabase
+    .from('operators')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (fetchError || !existing) {
+    return { error: fetchError?.message || 'Operator not found' };
+  }
+
+  const updates: Record<string, string | null> = {
+    business_name: businessName,
+    tagline,
+    bio,
+  };
+  if (status) updates.status = status;
+
+  const previousLogoUrl = (existing as { logo_url?: string | null }).logo_url ?? null;
+
+  if (logoFile) {
+    const ext = ALLOWED_LOGO_TYPES[logoFile.type];
+    if (!ext) {
+      return { error: 'Please upload a PNG, JPG, or WebP image' };
+    }
+    if (logoFile.size > MAX_LOGO_BYTES) {
+      return { error: 'Photo must be 4MB or smaller' };
+    }
+
+    const bucketErr = await ensureLogoBucket(supabase);
+    if (bucketErr) {
+      return { error: `Could not prepare image storage: ${bucketErr}` };
+    }
+
+    const objectPath = `${id}/logo-${Date.now()}.${ext}`;
+    const buffer = Buffer.from(await logoFile.arrayBuffer());
+    const { error: uploadError } = await supabase.storage
+      .from(LOGO_BUCKET)
+      .upload(objectPath, buffer, {
+        contentType: logoFile.type,
+        cacheControl: '3600',
+        upsert: false,
+      });
+
+    if (uploadError) {
+      return { error: `Photo upload failed: ${uploadError.message}` };
+    }
+
+    const { data: urlData } = supabase.storage
+      .from(LOGO_BUCKET)
+      .getPublicUrl(objectPath);
+
+    updates.logo_url = urlData.publicUrl;
+  } else if (removeLogo) {
+    updates.logo_url = null;
+  }
+
   const { data, error } = await supabase
     .from('operators')
     .update(updates)
@@ -73,10 +183,28 @@ export async function updateOperator(id: string, formData: FormData) {
     .select()
     .single();
 
-  if (error) return { error: error.message };
+  if (error) {
+    if (error.message.includes('logo_url')) {
+      return {
+        error: 'Database migration 016_operator_logo.sql has not been run in Supabase yet. Run it first to save operator photos.',
+      };
+    }
+    return { error: error.message };
+  }
+
+  // Clean up old custom uploaded photo if replaced or removed
+  if ((logoFile || removeLogo) && previousLogoUrl) {
+    const oldPath = extractBucketObjectPath(previousLogoUrl);
+    if (oldPath) {
+      await supabase.storage.from(LOGO_BUCKET).remove([oldPath]);
+    }
+  }
 
   revalidatePath('/admin/operators');
   revalidatePath(`/admin/operators/${id}`);
+  revalidatePath(`/operators/${id}`);
+  revalidatePath('/landing');
+  revalidatePath('/');
   return { data };
 }
 
