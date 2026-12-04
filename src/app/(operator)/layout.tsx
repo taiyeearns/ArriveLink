@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/ui/logo';
 import { createClient } from '@/lib/supabase/client';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { BackButton } from '@/components/ui/back-button';
 import { PasswordChangeModal } from './dashboard/password-change-modal';
 
 const sidebarItems = [
@@ -61,7 +62,6 @@ export default function OperatorLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
 
   async function handleLogout() {
     const supabase = createClient();
@@ -126,7 +126,10 @@ export default function OperatorLayout({
 
       {/* Mobile header */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-40 bg-white dark:bg-dark-surface border-b border-mist dark:border-white/5 h-14 flex items-center justify-between px-4">
-        <Logo variant="icon" size="sm" />
+        <div className="flex items-center gap-2.5">
+          <BackButton fallbackHref="/dashboard" hideOnPaths={['/dashboard']} compactMobile />
+          <Logo variant="icon" size="sm" />
+        </div>
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <button
@@ -168,6 +171,9 @@ export default function OperatorLayout({
       {/* Main content */}
       <main className="flex-1 md:ml-60 pt-14 md:pt-0 pb-16 md:pb-0">
         <div className="p-4 md:p-8 max-w-5xl">
+          <div className="hidden md:block mb-4">
+            <BackButton fallbackHref="/dashboard" hideOnPaths={['/dashboard']} />
+          </div>
           {children}
         </div>
       </main>

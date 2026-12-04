@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/logo';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { BackButton } from '@/components/ui/back-button';
 
 export default function OnboardingPage() {
   const [showContent, setShowContent] = useState(false);
@@ -20,9 +21,10 @@ export default function OnboardingPage() {
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-mist via-white to-mist/30 dark:from-dark-surface dark:via-dark-bg dark:to-dark-surface">
       {/* Header */}
       <header className="px-5 py-5 flex items-center justify-between max-w-3xl mx-auto w-full z-10">
-        <Link href="/" aria-label="Return to home" className="hover:opacity-85 transition-opacity">
+        <div className="flex items-center gap-2.5">
+          <BackButton fallbackHref="/" compactMobile />
           <Logo variant="full" size="sm" />
-        </Link>
+        </div>
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <Link

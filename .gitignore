@@ -55,3 +55,7 @@ page_content.md
 .agents/
 AGENTS.md
 CLAUDE.md
+
+# local reference code
+/reference/
+/mobile-navbar.tsx

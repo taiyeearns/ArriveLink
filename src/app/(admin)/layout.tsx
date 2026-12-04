@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { BackButton } from '@/components/ui/back-button';
 
 const sidebarItems = [
   {
@@ -87,7 +88,6 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
 
   async function handleLogout() {
     const supabase = createClient();
@@ -101,8 +101,8 @@ export default function AdminLayout({
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white dark:bg-dark-surface border-r border-mist dark:border-white/5">
         <div className="flex flex-col flex-1 overflow-y-auto">
           {/* Branding */}
-          <div className="px-5 pt-6 pb-4 border-b border-mist">
-            <div className="flex items-center gap-2">
+          <div className="px-5 pt-6 pb-4 border-b border-mist dark:border-white/5">
+            <Link href="/" className="flex items-center gap-2 hover:opacity-85 transition-opacity">
               <div className="w-8 h-8 rounded-lg bg-forest flex items-center justify-center">
                 <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -113,7 +113,7 @@ export default function AdminLayout({
                 <p className="font-display text-sm font-bold text-foreground">ArriveLink</p>
                 <p className="text-[10px] text-foreground/40 font-label">Admin Panel</p>
               </div>
-            </div>
+            </Link>
           </div>
 
           {/* Nav items */}
@@ -164,14 +164,17 @@ export default function AdminLayout({
 
       {/* Mobile header */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-40 bg-white dark:bg-dark-surface border-b border-mist dark:border-white/5 h-14 flex items-center justify-between px-4">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-forest flex items-center justify-center">
-            <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </div>
-          <span className="font-display text-sm font-bold text-foreground">Admin</span>
+        <div className="flex items-center gap-2.5">
+          <BackButton fallbackHref="/admin" hideOnPaths={['/admin']} compactMobile />
+          <Link href="/" className="flex items-center gap-2 hover:opacity-85 transition-opacity">
+            <div className="w-7 h-7 rounded-lg bg-forest flex items-center justify-center">
+              <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <span className="font-display text-sm font-bold text-foreground">Admin</span>
+          </Link>
         </div>
         <div className="flex items-center gap-3">
           <ThemeToggle />
@@ -212,6 +215,9 @@ export default function AdminLayout({
       {/* Main content */}
       <main className="flex-1 md:ml-64 pt-14 md:pt-0 pb-16 md:pb-0">
         <div className="p-4 md:p-8 max-w-6xl">
+          <div className="hidden md:block mb-4">
+            <BackButton fallbackHref="/admin" hideOnPaths={['/admin']} />
+          </div>
           {children}
         </div>
       </main>

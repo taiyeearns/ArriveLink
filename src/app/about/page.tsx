@@ -52,12 +52,6 @@ export default function AboutPage() {
       {/* HERO */}
       <section className="bg-forest dark:bg-dark-surface pt-32 pb-20 px-5 relative overflow-hidden">
         <div className="max-w-5xl mx-auto relative">
-          <div className="inline-flex items-center gap-2 bg-emerald/20 px-3.5 py-1.5 rounded-full mb-6">
-            <span className="w-2 h-2 rounded-full bg-emerald" />
-            <span className="text-emerald text-xs font-semibold font-body uppercase tracking-wider">
-              About ArriveLink
-            </span>
-          </div>
           <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight max-w-3xl mb-6">
             Travel Across Nigeria Without the Guesswork.
           </h1>

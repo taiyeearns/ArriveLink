@@ -44,12 +44,6 @@ export default async function LandingPage() {
           </div>
 
           <div className="relative z-10 w-full max-w-5xl mx-auto px-5 pt-28 pb-20 text-center" style={{ isolation: 'isolate' }}>
-            {/* Pill badge */}
-            <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 rounded-full px-4 py-2 mb-8">
-              <span className="w-2 h-2 rounded-full bg-emerald animate-pulse" />
-              <span className="text-white/90 text-sm font-body font-medium">Nigeria&apos;s first transparent bus booking platform</span>
-            </div>
-
             <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl text-white leading-[1.0] mb-8 drop-shadow-lg">
               Stop Going<br />
               Park to Park.

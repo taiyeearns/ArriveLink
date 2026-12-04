@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Logo } from '@/components/ui/logo';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { BackButton } from '@/components/ui/back-button';
 import { createClient } from '@/lib/supabase/client';
 
 const navItems = [
@@ -52,7 +53,6 @@ export default function TravelerLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -67,7 +67,10 @@ export default function TravelerLayout({
       {/* Header */}
       <header className="sticky top-0 z-40 bg-white/80 dark:bg-dark-bg/80 backdrop-blur-md border-b border-mist dark:border-white/5">
         <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
-          <Logo variant="full" size="sm" />
+          <div className="flex items-center gap-2.5">
+            <BackButton fallbackHref="/" hideOnPaths={['/']} compactMobile />
+            <Logo variant="full" size="sm" />
+          </div>
           <div className="flex items-center gap-4">
             <ThemeToggle />
           </div>
