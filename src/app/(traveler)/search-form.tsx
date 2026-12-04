@@ -47,15 +47,17 @@ function SearchableSelect({
         `}
       >
         {open ? (
-          <input
-            id={id}
-            autoFocus
-            className="flex-1 min-w-0 outline-none bg-transparent text-base"
-            placeholder="Type to search..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onClick={(e) => e.stopPropagation()}
-          />
+            <input
+              id={id}
+              autoFocus
+              className={`flex-1 min-w-0 outline-none bg-transparent text-base ${
+                forceLight ? 'text-forest placeholder:text-forest/45' : 'text-foreground placeholder:text-foreground/45'
+              }`}
+              placeholder="Type to search..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onClick={(e) => e.stopPropagation()}
+            />
         ) : (
           <span className={`flex-1 truncate text-base ${value ? 'font-medium' : (forceLight ? 'text-forest/75 font-normal' : 'text-foreground/70 dark:text-foreground/75 font-normal')}`}>
             {value || placeholder}
@@ -195,19 +197,33 @@ function CalendarPicker({
       {open && (
         <div className={`
           absolute z-50 mt-1 left-0 w-72 rounded-2xl border shadow-2xl p-4
-          ${forceLight ? 'bg-white border-mist' : 'bg-white dark:bg-dark-surface border-mist dark:border-white/10'}
+          ${forceLight ? 'bg-white border-mist text-forest' : 'bg-white dark:bg-dark-surface border-mist dark:border-white/10 text-foreground'}
         `}>
           <div className="flex items-center justify-between mb-3">
-            <button type="button" onClick={prevMonth}
-              className="w-7 h-7 rounded-lg hover:bg-mist dark:hover:bg-white/10 flex items-center justify-center transition-colors">
-              <svg className="w-4 h-4 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <button
+              type="button"
+              onClick={prevMonth}
+              aria-label="Previous month"
+              className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                forceLight ? 'hover:bg-mist text-forest/70' : 'hover:bg-mist dark:hover:bg-white/10 text-foreground/70'
+              }`}
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-            <span className="text-sm font-semibold font-body">{MONTHS[viewMonth]} {viewYear}</span>
-            <button type="button" onClick={nextMonth}
-              className="w-7 h-7 rounded-lg hover:bg-mist dark:hover:bg-white/10 flex items-center justify-center transition-colors">
-              <svg className="w-4 h-4 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span className={`text-sm font-semibold font-body ${forceLight ? 'text-forest' : 'text-foreground'}`}>
+              {MONTHS[viewMonth]} {viewYear}
+            </span>
+            <button
+              type="button"
+              onClick={nextMonth}
+              aria-label="Next month"
+              className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                forceLight ? 'hover:bg-mist text-forest/70' : 'hover:bg-mist dark:hover:bg-white/10 text-foreground/70'
+              }`}
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
@@ -215,7 +231,14 @@ function CalendarPicker({
 
           <div className="grid grid-cols-7 mb-1">
             {DOW.map((d) => (
-              <div key={d} className="text-center text-[10px] font-semibold opacity-40 py-1">{d}</div>
+              <div
+                key={d}
+                className={`text-center text-[10px] font-semibold py-1 ${
+                  forceLight ? 'text-forest/50' : 'text-foreground/45'
+                }`}
+              >
+                {d}
+              </div>
             ))}
           </div>
 
@@ -236,10 +259,13 @@ function CalendarPicker({
                   onClick={() => selectDay(day)}
                   className={`
                     w-full aspect-square rounded-lg text-xs font-medium transition-colors
-                    ${isSel   ? 'bg-forest text-white font-bold' :
-                      isToday ? 'ring-2 ring-emerald text-forest dark:text-emerald font-bold' :
-                      isPast  ? 'opacity-20 cursor-not-allowed' :
-                      forceLight ? 'hover:bg-mist text-forest' : 'hover:bg-mist dark:hover:bg-white/10 text-foreground'}
+                    ${isSel
+                      ? 'bg-forest text-white font-bold'
+                      : isToday
+                        ? (forceLight ? 'ring-2 ring-emerald text-forest font-bold' : 'ring-2 ring-emerald text-forest dark:text-emerald font-bold')
+                        : isPast
+                          ? (forceLight ? 'text-forest/25 cursor-not-allowed' : 'text-foreground/25 cursor-not-allowed')
+                          : (forceLight ? 'hover:bg-mist text-forest cursor-pointer' : 'hover:bg-mist dark:hover:bg-white/10 text-foreground cursor-pointer')}
                   `}
                 >
                   {day}
@@ -251,12 +277,14 @@ function CalendarPicker({
           <button
             type="button"
             onClick={() => { onChange(minIso); setOpen(false); }}
-            className="mt-3 w-full text-xs font-semibold text-emerald hover:underline"
+            className={`mt-3 w-full text-xs font-semibold hover:underline cursor-pointer ${
+              forceLight ? 'text-pine' : 'text-emerald'
+            }`}
           >
             {isBeforeLaunch ? 'Dec 10 (Booking opens)' : 'Today'}
           </button>
           {isBeforeLaunch && (
-            <p className={`mt-1 text-center text-[11px] font-body ${forceLight ? 'text-forest/55' : 'text-foreground/50'}`}>
+            <p className={`mt-1 text-center text-[11px] font-body ${forceLight ? 'text-forest/60' : 'text-foreground/50'}`}>
               Bookings open from 10 December 2026
             </p>
           )}

@@ -14,7 +14,7 @@ const ROLE_HOME: Record<string, string> = {
 
 // Role allowed URL prefixes
 const ROLE_ALLOWED_PREFIXES: Record<string, string[]> = {
-  traveler: ['/', '/search', '/booking', '/payment', '/ticket', '/history', '/profile'],
+  traveler: ['/', '/search', '/booking', '/payment', '/ticket', '/history', '/profile', '/support'],
   operator_rep: ['/dashboard'],
   admin: ['/admin'],
 };
