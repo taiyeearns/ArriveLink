@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -9,14 +9,15 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState(searchParams.get('email') || '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const isVerified = searchParams.get('verified') === 'true';
-  const authErrorParam = searchParams.get('error') === 'auth';
+  const authErrorCode = searchParams.get('error');
+  const authErrorParam = authErrorCode === 'auth';
+  const authBrowserErrorParam = authErrorCode === 'auth_browser';
   const redirect = searchParams.get('redirect');
   const typeParam = searchParams.get('type');
   const surface = typeParam || (redirect?.startsWith('/dashboard') ? 'operator' : redirect?.startsWith('/admin') ? 'admin' : 'traveler');
@@ -128,7 +129,15 @@ function LoginForm() {
         {authErrorParam && (
           <div className="mb-6 p-4 rounded-xl bg-error-bg border border-error-border text-center">
             <p className="text-sm font-body text-error">
-              The verification link was invalid or has expired. Please try logging in or request a new link.
+              The verification link was invalid or has expired. If you already verified your email, try logging in below or sign up again to resend.
+            </p>
+          </div>
+        )}
+
+        {authBrowserErrorParam && (
+          <div className="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-700/40 text-center">
+            <p className="text-sm font-body text-amber-800 dark:text-amber-300">
+              This verification link was opened in a different browser or email app. Your email may already be confirmed - try logging in below.
             </p>
           </div>
         )}

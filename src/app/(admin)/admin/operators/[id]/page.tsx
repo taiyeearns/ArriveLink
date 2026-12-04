@@ -1,4 +1,6 @@
 import { getOperator, getOperatorReps, getOperatorBankAccount } from '../actions';
+import { getPlatformSubaccountSetting } from '../../settlement/actions';
+import { getNigerianBanks } from '@/lib/paystack';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
@@ -6,6 +8,7 @@ import { EditOperatorForm } from './edit-form';
 import { CreateRepForm } from './create-rep-form';
 import { DeleteRepButton } from './delete-rep-button';
 import { BankAccountPanel } from './bank-account-panel';
+import { SubaccountPanel } from './subaccount-panel';
 import { getPartnerLogo } from '@/lib/partners';
 import Image from 'next/image';
 
@@ -15,10 +18,12 @@ interface Props {
 
 export default async function OperatorDetailPage({ params }: Props) {
   const { id } = await params;
-  const [operator, reps, bankAccount] = await Promise.all([
+  const [operator, reps, bankAccount, globalSubaccountEnabled, banks] = await Promise.all([
     getOperator(id),
     getOperatorReps(id),
     getOperatorBankAccount(id),
+    getPlatformSubaccountSetting(),
+    getNigerianBanks(),
   ]);
 
   const logoSrc = getPartnerLogo(operator.business_name, (operator as { logo_url?: string | null }).logo_url);
@@ -177,6 +182,32 @@ export default async function OperatorDetailPage({ params }: Props) {
           ) : (
             <BankAccountPanel account={bankAccount} operatorId={id} />
           )}
+        </CardContent>
+      </Card>
+
+      {/* Paystack Subaccount Split */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 className="font-display text-base font-semibold text-foreground">Paystack Subaccount</h2>
+              <p className="text-xs text-foreground/50 font-body mt-0.5">
+                Configure direct fare payouts to this operator via Paystack Split Payments.
+              </p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <SubaccountPanel
+            operatorId={id}
+            subaccountCode={(operator as { paystack_subaccount_code?: string | null }).paystack_subaccount_code ?? null}
+            bankCode={(operator as { paystack_bank_code?: string | null }).paystack_bank_code ?? null}
+            subaccountEnabled={Boolean((operator as { subaccount_enabled?: boolean }).subaccount_enabled)}
+            globalEnabled={globalSubaccountEnabled}
+            submittedBankName={bankAccount?.bank_name ?? null}
+            submittedAccountNumber={bankAccount?.account_number ?? null}
+            banks={banks}
+          />
         </CardContent>
       </Card>
     </div>

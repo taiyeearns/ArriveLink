@@ -1,12 +1,16 @@
-import { getOperatorsForSettlement } from './actions';
+import { getOperatorsForSettlement, getPlatformSubaccountSetting } from './actions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { SettleButton } from './settle-button';
+import { SubaccountGlobalToggle } from './subaccount-global-toggle';
 
 export const dynamic = 'force-dynamic';
 
 export default async function SettlementPage() {
-  const operators = await getOperatorsForSettlement();
+  const [operators, subaccountEnabled] = await Promise.all([
+    getOperatorsForSettlement(),
+    getPlatformSubaccountSetting(),
+  ]);
 
   const totalPending = operators.reduce((sum, op) => sum + op.pending_balance, 0);
   const totalSettled = operators.reduce((sum, op) => sum + op.available_balance, 0);
@@ -17,6 +21,9 @@ export default async function SettlementPage() {
         <p className="font-label text-foreground/40 mb-1">Financial Management</p>
         <h1 className="font-display text-2xl font-bold text-foreground">Settlements</h1>
       </div>
+
+      {/* Global Paystack Subaccount On/Off Toggle */}
+      <SubaccountGlobalToggle initialEnabled={subaccountEnabled} />
 
       {/* Summary */}
       <div className="grid grid-cols-2 gap-4">

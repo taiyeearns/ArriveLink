@@ -2,8 +2,8 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
-import { revalidatePath } from 'next/cache';
 import { calcConvenienceFee } from '@/lib/constants';
+import { getPlatformSubaccountSetting } from '@/app/(admin)/admin/settlement/actions';
 
 export async function getBookingForPayment(bookingId: string) {
   const supabase = await createClient();
@@ -49,10 +49,10 @@ export async function initializePayment(bookingId: string) {
 
   const admin = createAdminClient();
 
-  // Get booking with route fare
+  // Get booking with route fare & operator
   const { data: booking } = await admin
     .from('bookings')
-    .select('id, status, seats_requested, traveler_id, route:routes(fare)')
+    .select('id, status, seats_requested, traveler_id, route:routes(fare, operator_id)')
     .eq('id', bookingId)
     .eq('traveler_id', user.id)
     .single();
@@ -70,10 +70,26 @@ export async function initializePayment(bookingId: string) {
     return { error: 'Reservation has expired. Please book again.' };
   }
 
-  const route = booking.route as any;
+  const route = booking.route as unknown as { fare: number; operator_id: string };
   const fareAmount = Number(route.fare) * booking.seats_requested;
   const convenienceFee = calcConvenienceFee(fareAmount);
   const totalAmount = fareAmount + convenienceFee;
+
+  // Determine whether Paystack Subaccount Split should apply for this payment
+  const [globalSplitEnabled, operatorRes] = await Promise.all([
+    getPlatformSubaccountSetting(),
+    admin.from('operators').select('*').eq('id', route.operator_id).maybeSingle(),
+  ]);
+  const operatorRow = operatorRes.data as {
+    paystack_subaccount_code?: string | null;
+    subaccount_enabled?: boolean;
+  } | null;
+  const activeSubaccountCode =
+    globalSplitEnabled &&
+    Boolean(operatorRow?.subaccount_enabled) &&
+    operatorRow?.paystack_subaccount_code
+      ? operatorRow.paystack_subaccount_code
+      : null;
 
   // Get user email
   const { data: profile } = await admin
@@ -90,6 +106,27 @@ export async function initializePayment(bookingId: string) {
 
   const reference = `AL-${bookingId.slice(0, 8)}-${Date.now()}`;
 
+  const paystackPayload: Record<string, unknown> = {
+    email,
+    amount: Math.round(totalAmount * 100), // Paystack uses kobo
+    reference,
+    callback_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/payment/${bookingId}/verify`,
+    metadata: {
+      booking_id: bookingId,
+      seats: booking.seats_requested,
+      fare_amount: fareAmount,
+      convenience_fee: convenienceFee,
+      subaccount_code: activeSubaccountCode,
+    },
+  };
+
+  if (activeSubaccountCode) {
+    paystackPayload.subaccount = activeSubaccountCode;
+    // Keep exact 1% convenience fee in ArriveLink main account; operator gets fareAmount
+    paystackPayload.transaction_charge = Math.round(convenienceFee * 100);
+    paystackPayload.bearer = 'account';
+  }
+
   try {
     const res = await fetch('https://api.paystack.co/transaction/initialize', {
       method: 'POST',
@@ -97,18 +134,7 @@ export async function initializePayment(bookingId: string) {
         'Authorization': `Bearer ${paystackSecret}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        email,
-        amount: Math.round(totalAmount * 100), // Paystack uses kobo
-        reference,
-        callback_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/payment/${bookingId}/verify`,
-        metadata: {
-          booking_id: bookingId,
-          seats: booking.seats_requested,
-          fare_amount: fareAmount,
-          convenience_fee: convenienceFee,
-        },
-      }),
+      body: JSON.stringify(paystackPayload),
     });
 
     const data = await res.json();
@@ -120,7 +146,7 @@ export async function initializePayment(bookingId: string) {
     // Create a pending payment record (remove any old pending one first for retries)
     await admin.from('payments').delete().eq('booking_id', bookingId).eq('status', 'pending');
 
-    await admin.from('payments').insert({
+    const paymentRecord: Record<string, unknown> = {
       booking_id: bookingId,
       fare_amount: fareAmount,
       convenience_fee: convenienceFee,
@@ -128,7 +154,12 @@ export async function initializePayment(bookingId: string) {
       payment_method: 'paystack',
       paystack_reference: reference,
       status: 'pending',
-    });
+    };
+    if (activeSubaccountCode) {
+      paymentRecord.subaccount_code = activeSubaccountCode;
+    }
+
+    await admin.from('payments').insert(paymentRecord);
 
     return {
       authorization_url: data.data.authorization_url,
@@ -181,8 +212,9 @@ export async function verifyPayment(reference: string) {
     if (data.data.status !== 'success') {
       return { error: `Payment status: ${data.data.status}. ${data.data.gateway_response || ''}` };
     }
-  } catch (e: any) {
-    return { error: `Could not reach Paystack: ${e.message || 'network error'}` };
+  } catch (e: unknown) {
+    const msg = e instanceof Error ? e.message : 'network error';
+    return { error: `Could not reach Paystack: ${msg}` };
   }
 
   // 3. Update payment record
@@ -190,7 +222,7 @@ export async function verifyPayment(reference: string) {
     .from('payments')
     .update({ status: 'success' })
     .eq('paystack_reference', cleanRef)
-    .select('booking_id')
+    .select('*')
     .maybeSingle();
 
   if (!payment) return { error: 'Payment record not found for this reference' };
@@ -225,34 +257,37 @@ export async function verifyPayment(reference: string) {
     .update({ status: 'TICKET_ISSUED' })
     .eq('id', payment.booking_id);
 
-  // 7. Credit operator wallet (non-critical - wrapped in its own try/catch)
-  try {
-    const { data: booking } = await admin
-      .from('bookings')
-      .select('route:routes(operator_id, fare), seats_requested')
-      .eq('id', payment.booking_id)
-      .maybeSingle();
-
-    if (booking) {
-      const route = booking.route as any;
-      const operatorEarnings = Number(route.fare) * booking.seats_requested;
-
-      const { data: wallet } = await admin
-        .from('wallets')
-        .select('pending_balance')
-        .eq('operator_id', route.operator_id)
+  // 7. Credit operator wallet only when payment was not directly split via Paystack subaccount
+  const splitViaSubaccount = Boolean((payment as { subaccount_code?: string | null }).subaccount_code);
+  if (!splitViaSubaccount) {
+    try {
+      const { data: booking } = await admin
+        .from('bookings')
+        .select('route:routes(operator_id, fare), seats_requested')
+        .eq('id', payment.booking_id)
         .maybeSingle();
 
-      if (wallet) {
-        await admin
+      if (booking) {
+        const route = booking.route as unknown as { operator_id: string; fare: number };
+        const operatorEarnings = Number(route.fare) * booking.seats_requested;
+
+        const { data: wallet } = await admin
           .from('wallets')
-          .update({ pending_balance: Number(wallet.pending_balance) + operatorEarnings })
-          .eq('operator_id', route.operator_id);
+          .select('pending_balance')
+          .eq('operator_id', route.operator_id)
+          .maybeSingle();
+
+        if (wallet) {
+          await admin
+            .from('wallets')
+            .update({ pending_balance: Number(wallet.pending_balance) + operatorEarnings })
+            .eq('operator_id', route.operator_id);
+        }
       }
+    } catch {
+      // Wallet credit failed - not critical, payment is still successful
+      console.error('Wallet credit failed for booking', payment.booking_id);
     }
-  } catch {
-    // Wallet credit failed - not critical, payment is still successful
-    console.error('Wallet credit failed for booking', payment.booking_id);
   }
 
 

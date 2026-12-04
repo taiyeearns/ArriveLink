@@ -3,6 +3,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { createPaystackSubaccount } from '@/lib/paystack';
 
 const LOGO_BUCKET = 'operator-logos';
 const MAX_LOGO_BYTES = 4 * 1024 * 1024;
@@ -307,6 +308,9 @@ export async function getOperatorBankAccount(operatorId: string) {
 }
 
 export async function reviewBankAccount(accountId: string, decision: 'approved' | 'rejected', operatorId: string) {
+  const authError = await requireAdmin();
+  if (authError) return { error: authError };
+
   const supabase = createAdminClient();
   const { error } = await supabase
     .from('bank_accounts')
@@ -314,6 +318,115 @@ export async function reviewBankAccount(accountId: string, decision: 'approved' 
     .eq('id', accountId);
 
   if (error) return { error: error.message };
+  revalidatePath(`/admin/operators/${operatorId}`);
+  return { success: true };
+}
+
+// --------------------------------------------------------------------------
+// Paystack Subaccounts
+// --------------------------------------------------------------------------
+
+export async function createOperatorSubaccount(operatorId: string, formData: FormData) {
+  const authError = await requireAdmin();
+  if (authError) return { error: authError };
+
+  const bankCode = (formData.get('bank_code') as string | null)?.trim() ?? '';
+  const accountNumber = (formData.get('account_number') as string | null)?.trim() ?? '';
+  const enableImmediately = formData.get('enable_immediately') === 'true';
+
+  if (!bankCode) return { error: 'Please select a bank' };
+  if (!/^\d{10}$/.test(accountNumber)) {
+    return { error: 'Account number must be 10 digits' };
+  }
+
+  const supabase = createAdminClient();
+  const { data: operator, error: opErr } = await supabase
+    .from('operators')
+    .select('id, business_name')
+    .eq('id', operatorId)
+    .single();
+
+  if (opErr || !operator) return { error: 'Operator not found' };
+
+  const result = await createPaystackSubaccount({
+    businessName: operator.business_name,
+    settlementBankCode: bankCode,
+    accountNumber,
+    percentageCharge: 1,
+  });
+
+  if (result.error || !result.subaccountCode) {
+    return { error: result.error || 'Failed to create Paystack subaccount' };
+  }
+
+  const { error: updateErr } = await supabase
+    .from('operators')
+    .update({
+      paystack_subaccount_code: result.subaccountCode,
+      paystack_bank_code: bankCode,
+      subaccount_enabled: enableImmediately,
+    })
+    .eq('id', operatorId);
+
+  if (updateErr) {
+    if (updateErr.message.includes('paystack_subaccount_code')) {
+      return {
+        error: `Created subaccount ${result.subaccountCode} on Paystack, but migration 017_paystack_subaccounts.sql has not been run in Supabase yet.`,
+      };
+    }
+    return { error: updateErr.message };
+  }
+
+  revalidatePath(`/admin/operators/${operatorId}`);
+  return { subaccountCode: result.subaccountCode };
+}
+
+export async function saveManualSubaccountCode(operatorId: string, formData: FormData) {
+  const authError = await requireAdmin();
+  if (authError) return { error: authError };
+
+  const code = (formData.get('paystack_subaccount_code') as string | null)?.trim() || null;
+  if (code && !code.startsWith('ACCT_')) {
+    return { error: 'Paystack subaccount codes usually start with ACCT_' };
+  }
+
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from('operators')
+    .update({
+      paystack_subaccount_code: code,
+      subaccount_enabled: code ? true : false,
+    })
+    .eq('id', operatorId);
+
+  if (error) {
+    if (error.message.includes('paystack_subaccount_code')) {
+      return { error: 'Please run migration 017_paystack_subaccounts.sql in Supabase first.' };
+    }
+    return { error: error.message };
+  }
+
+  revalidatePath(`/admin/operators/${operatorId}`);
+  return { success: true };
+}
+
+export async function toggleOperatorSubaccount(operatorId: string, enabled: boolean) {
+  const authError = await requireAdmin();
+  if (authError) return { error: authError };
+
+  const supabase = createAdminClient();
+  const { error } = await supabase
+    .from('operators')
+    .update({ subaccount_enabled: enabled })
+    .eq('id', operatorId);
+
+  if (error) {
+    if (error.message.includes('subaccount_enabled')) {
+      return { error: 'Please run migration 017_paystack_subaccounts.sql in Supabase first.' };
+    }
+    return { error: error.message };
+  }
+
   revalidatePath(`/admin/operators/${operatorId}`);
   return { success: true };
 }

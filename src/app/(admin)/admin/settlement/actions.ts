@@ -1,7 +1,71 @@
 'use server';
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+
+async function requireAdmin(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return 'Not authenticated';
+  if (user.user_metadata?.role === 'admin') return null;
+
+  const admin = createAdminClient();
+  const { data: profile } = await admin
+    .from('users')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+
+  if (profile?.role === 'admin') return null;
+  return 'Admin access required';
+}
+
+export async function getPlatformSubaccountSetting(): Promise<boolean> {
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin
+      .from('platform_settings')
+      .select('paystack_subaccount_enabled')
+      .eq('id', 'default')
+      .maybeSingle();
+
+    if (error || !data) return false;
+    return Boolean(data.paystack_subaccount_enabled);
+  } catch {
+    return false;
+  }
+}
+
+export async function toggleGlobalPaystackSubaccount(enabled: boolean) {
+  const authError = await requireAdmin();
+  if (authError) return { error: authError };
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from('platform_settings')
+    .upsert(
+      {
+        id: 'default',
+        paystack_subaccount_enabled: enabled,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
+    );
+
+  if (error) {
+    if (error.message.includes('platform_settings')) {
+      return { error: 'Please run migration 017_paystack_subaccounts.sql in Supabase first.' };
+    }
+    return { error: error.message };
+  }
+
+  revalidatePath('/admin');
+  revalidatePath('/admin/settlement');
+  revalidatePath('/admin/finance');
+  revalidatePath('/admin/operators');
+  return { success: true, enabled };
+}
 
 // --------------------------------------------------------------------------
 // Admin: Settlement
