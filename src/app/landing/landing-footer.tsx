@@ -139,8 +139,8 @@ export function LandingFooter() {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-white/30 font-body">
+        <div className="border-t border-white/10 pt-8 flex items-center justify-center">
+          <p className="text-xs text-white/30 font-mono text-center">
             &copy; {year} ArriveLink Technologies Ltd. All rights reserved.
           </p>
         </div>

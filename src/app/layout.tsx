@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Syne, DM_Sans, DM_Mono } from 'next/font/google';
+import { Syne, DM_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
 const syne = Syne({
@@ -9,11 +10,25 @@ const syne = Syne({
   weight: ['400', '500', '600', '700', '800'],
 });
 
-const dmSans = DM_Sans({
-  variable: '--font-dm-sans',
-  subsets: ['latin'],
+const aeonik = localFont({
+  variable: '--font-aeonik',
   display: 'swap',
-  weight: ['300', '400', '500', '600', '700'],
+  src: [
+    { path: '../../aeonik-font/Aeonik-Thin.ttf', weight: '100', style: 'normal' },
+    { path: '../../aeonik-font/Aeonik-ThinItalic.ttf', weight: '100', style: 'italic' },
+    { path: '../../aeonik-font/Aeonik-Air.ttf', weight: '200', style: 'normal' },
+    { path: '../../aeonik-font/Aeonik-AirItalic.ttf', weight: '200', style: 'italic' },
+    { path: '../../aeonik-font/Aeonik-Light.ttf', weight: '300', style: 'normal' },
+    { path: '../../aeonik-font/Aeonik-LightItalic.ttf', weight: '300', style: 'italic' },
+    { path: '../../aeonik-font/Aeonik-Regular.ttf', weight: '400', style: 'normal' },
+    { path: '../../aeonik-font/Aeonik-RegularItalic.ttf', weight: '400', style: 'italic' },
+    { path: '../../aeonik-font/Aeonik-Medium.ttf', weight: '500', style: 'normal' },
+    { path: '../../aeonik-font/Aeonik-MediumItalic.ttf', weight: '500', style: 'italic' },
+    { path: '../../aeonik-font/Aeonik-Bold.ttf', weight: '700', style: 'normal' },
+    { path: '../../aeonik-font/Aeonik-BoldItalic.ttf', weight: '700', style: 'italic' },
+    { path: '../../aeonik-font/Aeonik-Black.ttf', weight: '900', style: 'normal' },
+    { path: '../../aeonik-font/Aeonik-BlackItalic.ttf', weight: '900', style: 'italic' },
+  ],
 });
 
 const dmMono = DM_Mono({
@@ -61,7 +76,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${syne.variable} ${dmSans.variable} ${dmMono.variable} h-full`}
+      className={`${syne.variable} ${aeonik.variable} ${dmMono.variable} h-full`}
       suppressHydrationWarning
     >
       <head>
