@@ -18,7 +18,7 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: '02',
     title: 'Reserve & Pay Transparently',
-    body: 'Lock your seats for 15 minutes and check out securely through Paystack with upfront operator fares and a clear 1% convenience fee.',
+    body: 'Lock your seats for 10 minutes and check out securely through Paystack with upfront operator fares and a clear 1% convenience fee.',
   },
   {
     step: '03',
@@ -62,7 +62,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
               { value: '36+', label: 'States Covered' },
-              { value: '15 min', label: 'Seat Reservation Hold' },
+              { value: '10 min', label: 'Seat Reservation Hold' },
               { value: '100%', label: 'Verified Operators' },
               { value: '1%', label: 'Transparent Booking Fee' },
             ].map((stat) => (

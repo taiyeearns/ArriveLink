@@ -27,22 +27,6 @@ export default function OnboardingPage() {
         </div>
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          <Link
-            href="/"
-            aria-label="Close and return to landing page"
-            title="Return to home"
-            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-mist dark:border-white/10 bg-white dark:bg-dark-surface text-forest dark:text-emerald hover:bg-mist dark:hover:bg-pine/25 hover:border-emerald dark:hover:border-emerald shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-center cursor-pointer group"
-          >
-            <svg
-              className="w-6 h-6 transition-transform duration-200 group-hover:scale-110"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </Link>
         </div>
       </header>
 

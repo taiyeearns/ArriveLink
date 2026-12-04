@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CancelButton } from './cancel-button';
 import { DisputeButton } from './dispute-button';
 import { RateButton } from './rate-button';
+import { ReservationCountdown } from '@/components/ui/reservation-countdown';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,7 +55,21 @@ export default async function HistoryPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {bookings.map((booking: any) => {
+          {(bookings as Array<{
+            id: string;
+            status: string;
+            seats_requested: number;
+            created_at: string;
+            payment_expires_at?: string | null;
+            route?: {
+              fare?: number | string | null;
+              departure_time?: string | null;
+              pickup_terminal?: string | null;
+              dropoff_terminal?: string | null;
+              operator?: { business_name?: string | null } | null;
+              general_route?: { origin_city?: string | null; destination_city?: string | null } | null;
+            } | null;
+          }>).map((booking) => {
             const route = booking.route;
             const status = STATUS_CONFIG[booking.status] || { label: booking.status, variant: 'muted' as const };
 
@@ -75,8 +90,7 @@ export default async function HistoryPage() {
             };
 
             const isReserved = booking.status === 'RESERVED';
-            const expiresAt = booking.payment_expires_at ? new Date(booking.payment_expires_at) : null;
-            const minutesLeft = expiresAt ? Math.max(0, Math.ceil((expiresAt.getTime() - Date.now()) / 60000)) : null;
+            const expiresIso = booking.payment_expires_at as string | null;
 
             return (
               <Card key={booking.id} className={`hover:shadow-md transition-shadow ${isReserved ? 'ring-2 ring-emerald/40 dark:ring-white/20' : ''}`}>
@@ -86,15 +100,14 @@ export default async function HistoryPage() {
                     <Badge variant={status.variant}>{status.label}</Badge>
                   </div>
 
-                  {/* Countdown for reserved */}
-                  {isReserved && minutesLeft !== null && (
-                    <div className="flex items-center gap-1.5 mb-2 p-2 rounded-lg bg-emerald/10 border border-emerald/30 dark:border-mist/20">
-                      <svg className="w-3.5 h-3.5 text-emerald shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <p className="text-xs text-forest dark:text-emerald font-body font-medium">
-                        {minutesLeft > 0 ? `${minutesLeft} min left to pay` : 'Expiring soon'}
-                      </p>
+                  {/* Live countdown for reserved bookings */}
+                  {isReserved && expiresIso && (
+                    <div className="mb-2 p-2.5 rounded-lg bg-emerald/10 border border-emerald/30 dark:border-mist/20">
+                      <ReservationCountdown
+                        expiresAt={expiresIso}
+                        variant="inline"
+                        prefixText="Time left to pay:"
+                      />
                     </div>
                   )}
 
@@ -123,7 +136,7 @@ export default async function HistoryPage() {
 
                     <div className="flex items-center gap-2">
                       {/* Pay button for reserved bookings */}
-                      {isReserved && minutesLeft !== null && minutesLeft > 0 && (
+                      {isReserved && (
                         <Link href={`/payment/${booking.id}`}>
                           <button className="px-4 py-2 bg-forest text-white rounded-xl font-body text-xs font-medium hover:bg-pine transition-colors cursor-pointer">
                             Pay Now →

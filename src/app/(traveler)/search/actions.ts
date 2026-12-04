@@ -1,6 +1,7 @@
 'use server';
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import { sweepExpiredReservations } from '../booking/actions';
 
 // Time-of-day → departure time range mapping
 const TIME_RANGES: Record<string, { start: string; end: string }> = {
@@ -28,6 +29,7 @@ export async function searchRoutes(params: SearchParams) {
 
   if (!fromState || !fromCity || !toState || !toCity) return [];
 
+  await sweepExpiredReservations();
   const admin = createAdminClient();
 
   // Step 1: Find the corridor
@@ -71,11 +73,19 @@ export async function searchRoutes(params: SearchParams) {
   if (error) throw new Error(error.message);
 
   // Filter out routes from inactive/suspended operators
-  const activeRoutes = (data || []).filter((r: any) => r.operator?.status === 'active');
+  type SearchRouteRow = {
+    operator?: { id?: string | null; status?: string | null } | null;
+    [key: string]: unknown;
+  };
+  const activeRoutes = ((data || []) as SearchRouteRow[]).filter(
+    (r) => r.operator?.status === 'active'
+  );
 
   // Fetch average ratings per operator
-  const operatorIds = [...new Set(activeRoutes.map((r: any) => r.operator?.id).filter(Boolean))];
-  let ratingsMap: Record<string, number> = {};
+  const operatorIds = [
+    ...new Set(activeRoutes.map((r) => r.operator?.id).filter((id): id is string => Boolean(id))),
+  ];
+  const ratingsMap: Record<string, number> = {};
 
   if (operatorIds.length > 0) {
     const { data: ratings } = await admin
@@ -97,9 +107,9 @@ export async function searchRoutes(params: SearchParams) {
   }
 
   // Attach avg_rating and travel_date context to each route
-  return activeRoutes.map((r: any) => ({
+  return activeRoutes.map((r) => ({
     ...r,
-    avg_rating: ratingsMap[r.operator?.id] || null,
+    avg_rating: r.operator?.id ? (ratingsMap[r.operator.id] || null) : null,
     _travel_date: date, // pass date through for booking flow
   }));
 }

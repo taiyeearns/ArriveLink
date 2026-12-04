@@ -8,9 +8,8 @@ export function calcConvenienceFee(fareAmount: number): number {
   return Math.round(fareAmount * CONVENIENCE_FEE_RATE);
 }
 
-// Booking: 7-minute reservation window + 2-minute grace period
-export const RESERVATION_WINDOW_MINUTES = 7;
-export const GRACE_PERIOD_MINUTES = 2;
+// Booking: 10-minute reservation window (no grace period)
+export const RESERVATION_WINDOW_MINUTES = 10;
 export const MIN_BOOKING_DATE = '2026-12-10';
 
 // Supported operator vehicle types

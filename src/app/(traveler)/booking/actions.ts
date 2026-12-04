@@ -54,6 +54,9 @@ export async function createBooking(routeId: string, seatsRequested: number, tra
     return { error: 'Bookings open from 10 December 2026. Please select 10 December or later.' };
   }
 
+  // Sweep any expired reservations so held seats return before checking availability
+  await sweepExpiredReservations();
+
   const admin = createAdminClient();
 
   // Check cancellation lockout
@@ -71,7 +74,7 @@ export async function createBooking(routeId: string, seatsRequested: number, tra
     }
   }
 
-  // Set 15-minute payment window
+  // Set 10-minute payment window (strict expiry, no grace period)
   const expiresAt = new Date();
   expiresAt.setMinutes(expiresAt.getMinutes() + RESERVATION_WINDOW_MINUTES);
 
@@ -102,14 +105,18 @@ export async function createBooking(routeId: string, seatsRequested: number, tra
       .select('name, email')
       .eq('id', user.id)
       .single();
-    const gr = (routeData as any)?.general_route;
+    const typedRoute = routeData as {
+      fare?: number | string | null;
+      general_route?: { origin_city?: string | null; destination_city?: string | null } | null;
+    } | null;
+    const gr = typedRoute?.general_route;
     await sendAdminNewBookingEmail({
       travelerName: userProfile?.name || 'Unknown',
       travelerEmail: userProfile?.email || '',
       route: gr ? `${gr.origin_city} to ${gr.destination_city}` : 'Unknown route',
       seats: seatsRequested,
-      fare: Number((routeData as any)?.fare || 0) * seatsRequested,
-      bookingId: (booking as any)?.id || '',
+      fare: Number(typedRoute?.fare || 0) * seatsRequested,
+      bookingId: (booking as { id?: string } | null)?.id || '',
     });
   } catch { /* non-fatal */ }
 
@@ -123,28 +130,36 @@ export async function cancelBooking(bookingId: string) {
 
   const admin = createAdminClient();
 
-  const { data: booking } = await admin
-    .from('bookings')
-    .select('id, status, route_id, seats_requested, traveler_id, route:routes(seats_available)')
-    .eq('id', bookingId)
-    .eq('traveler_id', user.id)
-    .single();
-
-  if (!booking) return { error: 'Booking not found' };
-  if (booking.status !== 'RESERVED') return { error: 'Only reserved bookings can be cancelled' };
-
-  // Cancel the booking
-  await admin
+  // Atomically claim the RESERVED booking so double-clicks cannot double-return seats
+  const { data: cancelled } = await admin
     .from('bookings')
     .update({ status: 'CANCELLED' })
-    .eq('id', bookingId);
+    .eq('id', bookingId)
+    .eq('traveler_id', user.id)
+    .eq('status', 'RESERVED')
+    .select('id, route_id, seats_requested')
+    .maybeSingle();
 
-  // Return seats
-  const route = booking.route as any;
-  await admin
+  if (!cancelled) return { error: 'Only reserved bookings can be cancelled' };
+
+  // Return seats clamped to seats_total
+  const { data: routeRow } = await admin
     .from('routes')
-    .update({ seats_available: route.seats_available + booking.seats_requested })
-    .eq('id', booking.route_id);
+    .select('seats_available, seats_total')
+    .eq('id', cancelled.route_id)
+    .maybeSingle();
+
+  if (routeRow) {
+    await admin
+      .from('routes')
+      .update({
+        seats_available: Math.min(
+          routeRow.seats_total,
+          routeRow.seats_available + cancelled.seats_requested
+        ),
+      })
+      .eq('id', cancelled.route_id);
+  }
 
   // Increment cancel count
   const { data: userData } = await admin
@@ -173,38 +188,75 @@ export async function cancelBooking(bookingId: string) {
   return { success: true, cancelCount: newCount };
 }
 
-export async function expireReservation(bookingId: string) {
+/**
+ * Expire all RESERVED bookings whose payment_expires_at has passed and release
+ * their seats atomically across Traveler, Operator, and Admin views.
+ */
+export async function sweepExpiredReservations() {
   const admin = createAdminClient();
 
-  const { data: booking } = await admin
+  try {
+    await admin.rpc('expire_stale_reservations');
+  } catch {
+    // Fallback loop below handles expiration even if RPC is unavailable
+  }
+
+  const nowIso = new Date().toISOString();
+  const { data: overdue } = await admin
     .from('bookings')
-    .select('id, status, route_id, seats_requested, payment_expires_at, route:routes(seats_available)')
-    .eq('id', bookingId)
-    .single();
+    .select('id')
+    .eq('status', 'RESERVED')
+    .not('payment_expires_at', 'is', null)
+    .lte('payment_expires_at', nowIso);
 
-  if (!booking || booking.status !== 'RESERVED') return;
+  if (!overdue || overdue.length === 0) return;
 
-  const expiresAt = booking.payment_expires_at ? new Date(booking.payment_expires_at) : null;
-  if (!expiresAt || expiresAt > new Date()) return; // Not expired yet
+  for (const row of overdue) {
+    await expireReservation(row.id);
+  }
+}
 
-  // Expire the booking
-  await admin
+export async function expireReservation(bookingId: string) {
+  const admin = createAdminClient();
+  const nowIso = new Date().toISOString();
+
+  // Atomic claim: only return seats if we transitioned this row from RESERVED -> EXPIRED
+  const { data: claimed } = await admin
     .from('bookings')
     .update({ status: 'EXPIRED' })
-    .eq('id', bookingId);
+    .eq('id', bookingId)
+    .eq('status', 'RESERVED')
+    .lte('payment_expires_at', nowIso)
+    .select('id, route_id, seats_requested')
+    .maybeSingle();
 
-  // Return seats
-  const route = booking.route as any;
-  await admin
+  if (!claimed) return;
+
+  const { data: routeRow } = await admin
     .from('routes')
-    .update({ seats_available: route.seats_available + booking.seats_requested })
-    .eq('id', booking.route_id);
+    .select('seats_available, seats_total')
+    .eq('id', claimed.route_id)
+    .maybeSingle();
+
+  if (routeRow) {
+    await admin
+      .from('routes')
+      .update({
+        seats_available: Math.min(
+          routeRow.seats_total,
+          routeRow.seats_available + claimed.seats_requested
+        ),
+      })
+      .eq('id', claimed.route_id);
+  }
 }
 
 export async function getMyBookings() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
+
+  await sweepExpiredReservations();
 
   const admin = createAdminClient();
   const { data, error } = await admin
@@ -217,17 +269,6 @@ export async function getMyBookings() {
     .order('created_at', { ascending: false });
 
   if (error) return [];
-
-  // Auto-expire any stale reservations
-  for (const b of data || []) {
-    if (b.status === 'RESERVED' && b.payment_expires_at) {
-      if (new Date(b.payment_expires_at) <= new Date()) {
-        await expireReservation(b.id);
-        b.status = 'EXPIRED' as any;
-      }
-    }
-  }
-
   return data;
 }
 
@@ -235,6 +276,8 @@ export async function getBookingStatus(bookingId: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
+
+  await sweepExpiredReservations();
 
   const admin = createAdminClient();
   const { data, error } = await admin
@@ -248,15 +291,6 @@ export async function getBookingStatus(bookingId: string) {
     .single();
 
   if (error) return null;
-
-  // Auto-expire if stale
-  if (data?.status === 'RESERVED' && data.payment_expires_at) {
-    if (new Date(data.payment_expires_at) <= new Date()) {
-      await expireReservation(data.id);
-      data.status = 'EXPIRED' as any;
-    }
-  }
-
   return data;
 }
 
@@ -282,6 +316,8 @@ async function getMyOperatorId(): Promise<string | null> {
 export async function getOperatorBookings() {
   const operatorId = await getMyOperatorId();
   if (!operatorId) return [];
+
+  await sweepExpiredReservations();
 
   const admin = createAdminClient();
 
@@ -310,16 +346,5 @@ export async function getOperatorBookings() {
     .order('created_at', { ascending: false });
 
   if (error) return [];
-
-  // Auto-expire stale reservations
-  for (const b of data || []) {
-    if (b.status === 'RESERVED' && b.payment_expires_at) {
-      if (new Date(b.payment_expires_at) <= new Date()) {
-        await expireReservation(b.id);
-        b.status = 'EXPIRED' as any;
-      }
-    }
-  }
-
   return data;
 }

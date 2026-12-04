@@ -95,7 +95,7 @@ export function BookingForm({ routeId, fare, seatsAvailable, travelDate }: Booki
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <p className="text-xs text-forest dark:text-emerald font-body">
-            Your seats will be held for 15 minutes while you complete payment. If you don&apos;t pay in time, the reservation expires automatically.
+            Your seats will be held for 10 minutes while you complete payment. If you don&apos;t pay in time, the reservation expires automatically.
           </p>
         </div>
 

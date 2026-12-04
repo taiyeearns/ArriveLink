@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { PayButton } from './pay-button';
+import { ReservationCountdown } from '@/components/ui/reservation-countdown';
 import { calcConvenienceFee } from '@/lib/constants';
 
 export const dynamic = 'force-dynamic';
@@ -36,7 +37,19 @@ export default async function PaymentPage({ params }: Props) {
     );
   }
 
-  const route = booking.route as any;
+  const route = booking.route as {
+    fare: number | string;
+    departure_time: string;
+    pickup_terminal?: string | null;
+    dropoff_terminal?: string | null;
+    operator: { business_name: string };
+    general_route: {
+      origin_city: string;
+      origin_state: string;
+      destination_city: string;
+      destination_state: string;
+    };
+  };
   const farePerSeat = Number(route.fare);
   const totalFare = farePerSeat * booking.seats_requested;
   const convenienceFee = calcConvenienceFee(totalFare);
@@ -58,9 +71,8 @@ export default async function PaymentPage({ params }: Props) {
     return `${displayHour}:${m} ${ampm}`;
   };
 
-  // Payment deadline (15-minute reservation window)
-  const deadline = booking.payment_expires_at ? new Date(booking.payment_expires_at) : null;
-  const minutesLeft = deadline ? Math.max(0, Math.floor((deadline.getTime() - Date.now()) / 60000)) : null;
+  // Payment deadline (10-minute reservation window, no grace period)
+  const deadlineIso = booking.payment_expires_at as string | null;
 
   return (
     <div className="space-y-5">
@@ -72,16 +84,9 @@ export default async function PaymentPage({ params }: Props) {
         Back to bookings
       </Link>
 
-      {/* Timer warning */}
-      {minutesLeft !== null && minutesLeft <= 10 && (
-        <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald/10 border border-emerald/30 dark:border-mist/20">
-          <svg className="w-4 h-4 text-emerald shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <p className="text-xs text-forest dark:text-emerald font-body font-medium">
-            {minutesLeft > 0 ? `${minutesLeft} minute${minutesLeft !== 1 ? 's' : ''} left to pay` : 'Payment window expiring soon'}
-          </p>
-        </div>
+      {/* Live 10-minute countdown */}
+      {deadlineIso && booking.status === 'RESERVED' && (
+        <ReservationCountdown expiresAt={deadlineIso} variant="banner" />
       )}
 
       {/* Trip summary */}
@@ -142,7 +147,11 @@ export default async function PaymentPage({ params }: Props) {
             </p>
           </div>
 
-          <PayButton bookingId={bookingId} amount={totalAmount} />
+          <PayButton
+            bookingId={bookingId}
+            amount={totalAmount}
+            expiresAt={deadlineIso}
+          />
         </CardContent>
       </Card>
     </div>

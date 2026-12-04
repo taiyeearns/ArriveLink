@@ -15,7 +15,7 @@ export function BackButton({
   fallbackHref = '/',
   hideOnPaths,
   label = 'Back',
-  compactMobile = false,
+  compactMobile = true,
   variant = 'default',
   className = '',
 }: BackButtonProps) {
@@ -46,12 +46,16 @@ export function BackButton({
       ? 'bg-white/10 hover:bg-white/20 text-white border-white/15'
       : 'bg-muted-bg/80 dark:bg-white/5 hover:bg-mist dark:hover:bg-white/10 text-foreground border-mist dark:border-white/10';
 
+  const sizingClass = compactMobile
+    ? 'w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5'
+    : 'px-2.5 sm:px-3 py-1.5';
+
   return (
     <button
       type="button"
       onClick={handleBack}
       aria-label="Go back to previous page"
-      className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-body font-medium transition-colors cursor-pointer shrink-0 ${toneClass} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border text-xs sm:text-sm font-body font-medium transition-colors cursor-pointer shrink-0 ${sizingClass} ${toneClass} ${className}`}
     >
       <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />

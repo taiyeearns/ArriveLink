@@ -2,6 +2,7 @@ import { getOperatorBookings } from '../../../(traveler)/booking/actions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BookingActions } from './booking-actions';
+import { ReservationCountdown } from '@/components/ui/reservation-countdown';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +24,7 @@ const STATUS_CONFIG: Record<string, { label: string; variant: 'live' | 'muted' |
 export default async function OperatorBookingsPage() {
   const bookings = await getOperatorBookings();
 
-  const activeCount = bookings.filter((b: any) =>
+  const activeCount = (bookings as Array<{ status: string }>).filter((b) =>
     ['RESERVED', 'PAID', 'TICKET_ISSUED'].includes(b.status)
   ).length;
 
@@ -56,7 +57,21 @@ export default async function OperatorBookingsPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {bookings.map((booking: any) => {
+          {(bookings as Array<{
+            id: string;
+            status: string;
+            seats_requested: number;
+            created_at: string;
+            payment_expires_at?: string | null;
+            traveler?: { name?: string | null; email?: string | null } | null;
+            route?: {
+              fare?: number | string | null;
+              pickup_terminal?: string | null;
+              dropoff_terminal?: string | null;
+              bus_number?: string | null;
+              general_route?: { origin_city?: string | null; destination_city?: string | null } | null;
+            } | null;
+          }>).map((booking) => {
             const route = booking.route;
             const traveler = booking.traveler;
             const status = STATUS_CONFIG[booking.status] || { label: booking.status, variant: 'muted' as const };
@@ -69,26 +84,29 @@ export default async function OperatorBookingsPage() {
               ? `${gr?.destination_city} (${route.dropoff_terminal})`
               : gr?.destination_city || 'Unknown';
 
-            // Show countdown for reserved bookings
+            // Show live countdown for reserved bookings
             const isReserved = booking.status === 'RESERVED';
-            const expiresAt = booking.payment_expires_at ? new Date(booking.payment_expires_at) : null;
-            const minutesLeft = expiresAt ? Math.max(0, Math.ceil((expiresAt.getTime() - Date.now()) / 60000)) : null;
+            const expiresIso = booking.payment_expires_at as string | null;
 
             return (
-              <Card key={booking.id} className={isReserved ? 'ring-2 ring-amber-200 shadow-md' : ''}>
+              <Card key={booking.id} className={isReserved ? 'ring-2 ring-amber-200 dark:ring-amber-500/30 shadow-md' : ''}>
                 <CardContent className="py-4">
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <Badge variant={status.variant}>{status.label}</Badge>
-                    <div className="text-right">
+                    <div className="text-right space-y-1">
                       <p className="text-[10px] text-foreground/40 font-body">
                         {new Date(booking.created_at).toLocaleDateString('en-NG', {
                           month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
                         })}
                       </p>
-                      {isReserved && minutesLeft !== null && (
-                        <p className="text-[10px] text-amber-600 font-medium font-body">
-                          {minutesLeft > 0 ? `${minutesLeft}m left to pay` : 'Expiring...'}
-                        </p>
+                      {isReserved && expiresIso && (
+                        <div>
+                          <ReservationCountdown
+                            expiresAt={expiresIso}
+                            variant="inline"
+                            prefixText="Expires in"
+                          />
+                        </div>
                       )}
                     </div>
                   </div>

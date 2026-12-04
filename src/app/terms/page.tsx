@@ -24,8 +24,8 @@ const SECTIONS = [
     title: '3. Seat Reservations and Payments',
     bullets: [
       {
-        label: '15-minute seat hold:',
-        text: 'When you reserve seats on a route, those seats are held for 15 minutes while you complete payment. Unpaid reservations expire automatically after 15 minutes and return to public availability.',
+        label: '10-minute seat hold:',
+        text: 'When you reserve seats on a route, those seats are held for 10 minutes while you complete payment. Unpaid reservations expire automatically after 10 minutes and return to public availability.',
       },
       {
         label: 'Pricing and convenience fee:',

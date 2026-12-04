@@ -1,21 +1,35 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { initializePayment } from '../actions';
 
 interface PayButtonProps {
   bookingId: string;
   amount: number;
+  expiresAt?: string | null;
 }
 
-export function PayButton({ bookingId, amount }: PayButtonProps) {
+export function PayButton({ bookingId, amount, expiresAt }: PayButtonProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const router = useRouter();
+  const [expired, setExpired] = useState(() =>
+    expiresAt ? new Date(expiresAt).getTime() <= Date.now() : false
+  );
+
+  useEffect(() => {
+    if (!expiresAt) return;
+    const msLeft = new Date(expiresAt).getTime() - Date.now();
+    if (msLeft <= 0) return;
+
+    const timer = setTimeout(() => {
+      setExpired(true);
+    }, msLeft);
+    return () => clearTimeout(timer);
+  }, [expiresAt]);
 
   async function handlePay() {
+    if (expired) return;
     setError('');
     setLoading(true);
 
@@ -47,13 +61,14 @@ export function PayButton({ bookingId, amount }: PayButtonProps) {
       <Button
         onClick={handlePay}
         loading={loading}
+        disabled={expired}
         className="w-full"
         size="lg"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
-        Pay ₦{amount.toLocaleString()}
+        {expired ? 'Reservation Expired' : `Pay ₦${amount.toLocaleString()}`}
       </Button>
     </div>
   );

@@ -43,7 +43,7 @@ export default async function LandingPage() {
             <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-forest/80 to-transparent" />
           </div>
 
-          <div className="relative z-10 w-full max-w-5xl mx-auto px-5 pt-28 pb-20 text-center" style={{ isolation: 'isolate' }}>
+          <div className="relative z-10 w-full max-w-5xl mx-auto px-5 pt-36 sm:pt-44 pb-20 text-center" style={{ isolation: 'isolate' }}>
             <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl text-white leading-[1.0] mb-8 drop-shadow-lg">
               Stop Going<br />
               Park to Park.
@@ -164,7 +164,7 @@ export default async function LandingPage() {
                 },
                 {
                   step: '03', title: 'Reserve',
-                  body: 'Tap to reserve your seat. You have 15 minutes to pay and lock it in.',
+                  body: 'Tap to reserve your seat. You have 10 minutes to pay and lock it in.',
                   color: 'from-amber-500/40 to-amber-500/15 border-amber-500/30 dark:from-amber-500/30 dark:to-amber-500/10 dark:border-amber-500/30',
                 },
                 {
@@ -338,7 +338,7 @@ export default async function LandingPage() {
             <div className="mt-16 grid grid-cols-3 gap-6 text-center">
               {[
                 { stat: '36+', label: 'States covered' },
-                { stat: '15min', label: 'Seat reservation window' },
+                { stat: '10min', label: 'Seat reservation window' },
                 { stat: '100%', label: 'Verified operators' },
               ].map(({ stat, label }) => (
                 <div key={stat}>

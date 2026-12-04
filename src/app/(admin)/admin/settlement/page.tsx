@@ -1,19 +1,23 @@
-import { getOperatorsForSettlement, getPlatformSubaccountSetting } from './actions';
+import { getOperatorsForSettlement } from './actions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { SettleButton } from './settle-button';
-import { SubaccountGlobalToggle } from './subaccount-global-toggle';
 
 export const dynamic = 'force-dynamic';
 
 export default async function SettlementPage() {
-  const [operators, subaccountEnabled] = await Promise.all([
-    getOperatorsForSettlement(),
-    getPlatformSubaccountSetting(),
-  ]);
+  const operators = await getOperatorsForSettlement();
 
   const totalPending = operators.reduce((sum, op) => sum + op.pending_balance, 0);
   const totalSettled = operators.reduce((sum, op) => sum + op.available_balance, 0);
+
+  const subaccountFlag = (process.env.PAYSTACK_SUBACCOUNT_ENABLED || '').trim().toLowerCase();
+  const subaccountCode = process.env.PAYSTACK_SUBACCOUNT_CODE?.trim() || '';
+  const isFlagOn = subaccountFlag === 'true' || subaccountFlag === 'on' || subaccountFlag === '1';
+  const isSubaccountActive = isFlagOn && Boolean(subaccountCode);
+  const maskedCode = subaccountCode
+    ? `${subaccountCode.slice(0, 5)}...${subaccountCode.slice(-4)}`
+    : 'Not set';
 
   return (
     <div className="space-y-6">
@@ -22,8 +26,32 @@ export default async function SettlementPage() {
         <h1 className="font-display text-2xl font-bold text-foreground">Settlements</h1>
       </div>
 
-      {/* Global Paystack Subaccount On/Off Toggle */}
-      <SubaccountGlobalToggle initialEnabled={subaccountEnabled} />
+      {/* Read-only Env Paystack Subaccount Status */}
+      <Card>
+        <CardContent className="py-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <p className="font-display text-sm font-semibold text-foreground">
+                  Admin Paystack Subaccount
+                </p>
+                <Badge variant={isSubaccountActive ? 'live' : 'muted'}>
+                  {isSubaccountActive ? 'ON' : 'OFF'}
+                </Badge>
+              </div>
+              <p className="text-xs text-foreground/50 font-body mt-1">
+                Controlled by env (<code className="font-mono">PAYSTACK_SUBACCOUNT_ENABLED</code> &amp;{' '}
+                <code className="font-mono">PAYSTACK_SUBACCOUNT_CODE</code>: {maskedCode}).
+                {isFlagOn && !subaccountCode && (
+                  <span className="text-error font-medium ml-1">
+                    Warning: enabled in env but PAYSTACK_SUBACCOUNT_CODE is empty.
+                  </span>
+                )}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Summary */}
       <div className="grid grid-cols-2 gap-4">

@@ -1,6 +1,7 @@
 import { getAdminBookings } from '../settlement/actions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { ReservationCountdown } from '@/components/ui/reservation-countdown';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,8 +25,8 @@ export default async function AdminBookingsPage() {
 
   const stats = {
     total: bookings.length,
-    paid: bookings.filter((b: any) => ['PAID', 'TICKET_ISSUED', 'BOARDED', 'COMPLETED'].includes(b.status)).length,
-    pending: bookings.filter((b: any) => b.status === 'REQUESTED').length,
+    paid: bookings.filter((b: { status: string }) => ['PAID', 'TICKET_ISSUED', 'BOARDED', 'COMPLETED'].includes(b.status)).length,
+    reserved: bookings.filter((b: { status: string }) => b.status === 'RESERVED').length,
   };
 
   return (
@@ -51,8 +52,8 @@ export default async function AdminBookingsPage() {
         </Card>
         <Card>
           <CardContent className="py-3 text-center">
-            <p className="font-display text-2xl font-bold text-amber-500">{stats.pending}</p>
-            <p className="text-xs text-foreground/40 font-body">Pending</p>
+            <p className="font-display text-2xl font-bold text-amber-500">{stats.reserved}</p>
+            <p className="text-xs text-foreground/40 font-body">Reserved</p>
           </CardContent>
         </Card>
       </div>
@@ -66,8 +67,20 @@ export default async function AdminBookingsPage() {
         </Card>
       ) : (
         <div className="space-y-2">
-          {bookings.map((booking: any) => {
-            const route = booking.route as any;
+          {(bookings as Array<{
+            id: string;
+            status: string;
+            seats_requested: number;
+            created_at: string;
+            payment_expires_at?: string | null;
+            traveler?: { name?: string | null; email?: string | null } | null;
+            route?: {
+              fare?: number | string | null;
+              general_route?: { origin_city?: string | null; destination_city?: string | null } | null;
+              operator?: { business_name?: string | null } | null;
+            } | null;
+          }>).map((booking) => {
+            const route = booking.route;
             const status = STATUS_CONFIG[booking.status] || { label: booking.status, variant: 'muted' as const };
 
             return (
@@ -84,12 +97,21 @@ export default async function AdminBookingsPage() {
                     </div>
                     <Badge variant={status.variant}>{status.label}</Badge>
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-foreground/40 font-body">
-                    <span>{booking.seats_requested} seat{booking.seats_requested !== 1 ? 's' : ''}</span>
-                    <span>·</span>
-                    <span>₦{(Number(route?.fare || 0) * booking.seats_requested).toLocaleString()}</span>
-                    <span>·</span>
-                    <span>{new Date(booking.created_at).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' })}</span>
+                  <div className="flex items-center justify-between gap-3 text-xs text-foreground/40 font-body flex-wrap">
+                    <div className="flex items-center gap-3">
+                      <span>{booking.seats_requested} seat{booking.seats_requested !== 1 ? 's' : ''}</span>
+                      <span>·</span>
+                      <span>₦{(Number(route?.fare || 0) * booking.seats_requested).toLocaleString()}</span>
+                      <span>·</span>
+                      <span>{new Date(booking.created_at).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' })}</span>
+                    </div>
+                    {booking.status === 'RESERVED' && booking.payment_expires_at && (
+                      <ReservationCountdown
+                        expiresAt={booking.payment_expires_at}
+                        variant="inline"
+                        prefixText="Expires in"
+                      />
+                    )}
                   </div>
                 </CardContent>
               </Card>

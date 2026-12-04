@@ -1,6 +1,7 @@
 'use server';
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import { sweepExpiredReservations } from '@/app/(traveler)/booking/actions';
 
 export interface OperatorProfileRoute {
   id: string;
@@ -40,6 +41,7 @@ export interface OperatorProfile {
 
 /** Full profile for a single operator public page */
 export async function getOperatorProfile(id: string): Promise<OperatorProfile | null> {
+  await sweepExpiredReservations();
   const admin = createAdminClient();
 
   // Select '*' so missing optional columns (such as logo_url prior to migration) never error
