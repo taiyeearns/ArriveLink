@@ -4,6 +4,7 @@ import { SearchForm } from '@/app/(traveler)/search-form';
 import { LandingHeader } from './landing-header';
 import { LandingFooter } from './landing-footer';
 import { PartnerCarousel } from './partner-carousel';
+import { HowItWorksCards } from './how-it-works-cards';
 import { getPartnerOperators } from '@/app/operators/[id]/actions';
 
 export const dynamic = 'force-dynamic';
@@ -119,46 +120,11 @@ export default async function LandingPage() {
         <section id="how-it-works" className="min-h-screen flex items-center px-5 py-24 bg-white dark:bg-dark-bg">
           <div className="max-w-6xl mx-auto w-full">
             <p className="text-emerald text-sm uppercase tracking-widest font-semibold font-body text-center mb-4">How It Works</p>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-forest dark:text-white text-center mb-6 leading-tight">
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-forest dark:text-white text-center mb-16 leading-tight">
               Four steps. Zero stress.
             </h2>
-            <p className="text-center text-forest/50 dark:text-white/50 font-body text-lg sm:text-xl max-w-xl mx-auto mb-16">
-              From chaos to confidence in under 2 minutes.
-            </p>
 
-            <ol className="grid gap-6 md:grid-cols-4">
-              {[
-                {
-                  step: '01', title: 'Search',
-                  body: 'Enter your origin state, city, destination, and when you want to travel.',
-                  color: 'from-emerald/40 to-emerald/15 border-emerald/30 dark:from-emerald/30 dark:to-emerald/10 dark:border-emerald/30',
-                },
-                {
-                  step: '02', title: 'Compare',
-                  body: 'See every available bus with verified fares, departure times, and operator ratings.',
-                  color: 'from-blue-500/40 to-blue-500/15 border-blue-500/30 dark:from-blue-500/30 dark:to-blue-500/10 dark:border-blue-500/30',
-                },
-                {
-                  step: '03', title: 'Reserve',
-                  body: 'Tap to reserve your seat. You have 10 minutes to pay and lock it in.',
-                  color: 'from-amber-500/40 to-amber-500/15 border-amber-500/30 dark:from-amber-500/30 dark:to-amber-500/10 dark:border-amber-500/30',
-                },
-                {
-                  step: '04', title: 'Arrive',
-                  body: 'Travel with your e-ticket. No surprises. No stress. Just arrive.',
-                  color: 'from-pine/40 to-forest/15 border-pine/30 dark:from-pine/30 dark:to-forest/10 dark:border-pine/30',
-                },
-              ].map((item) => (
-                <li
-                  key={item.step}
-                  className={`bg-gradient-to-b ${item.color} border rounded-3xl p-8 shadow-sm transition-transform duration-200 hover:-translate-y-1`}
-                >
-                  <span className="font-mono text-4xl font-extrabold text-forest/40 dark:text-white/35 block mb-4">{item.step}</span>
-                  <h3 className="font-display text-2xl text-forest dark:text-white mb-3">{item.title}</h3>
-                  <p className="text-forest/80 dark:text-white/75 font-body text-base leading-relaxed">{item.body}</p>
-                </li>
-              ))}
-            </ol>
+            <HowItWorksCards />
           </div>
         </section>
 
@@ -169,12 +135,9 @@ export default async function LandingPage() {
         <section className="min-h-screen flex flex-col items-center justify-center bg-mist/40 dark:bg-dark-surface px-5 py-24 overflow-hidden">
           <div className="w-full max-w-6xl mx-auto text-center mb-16">
             <p className="text-emerald text-sm uppercase tracking-widest font-semibold font-body mb-4">Our Transport Partners</p>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-forest dark:text-white mb-6 leading-tight">
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-forest dark:text-white leading-tight">
               Trusted carriers.<br />One platform.
             </h2>
-            <p className="text-forest/55 dark:text-white/50 font-body text-lg sm:text-xl max-w-xl mx-auto">
-              Hover over a partner carrier to see their details and book with them directly.
-            </p>
           </div>
 
           <div className="w-full">

@@ -38,39 +38,42 @@ export function LandingHeader() {
             : 'bg-transparent border-b border-transparent'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-5 h-18 sm:h-20 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {!mobileOpen && (
-              <BackButton
-                fallbackHref="/"
-                hideOnPaths={['/', '/landing']}
-                compactMobile
-                variant={useDarkHeaderChrome ? 'overlay-dark' : 'default'}
+        <div className="w-full px-5 sm:px-8 lg:px-10 h-18 sm:h-20 flex items-center justify-between gap-3">
+          {/* Left side: Logo + Desktop nav */}
+          <div className="flex items-center md:gap-14 lg:gap-20 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {!mobileOpen && (
+                <BackButton
+                  fallbackHref="/"
+                  hideOnPaths={['/', '/landing']}
+                  compactMobile
+                  variant={useDarkHeaderChrome ? 'overlay-dark' : 'default'}
+                />
+              )}
+              <Logo
+                variant="full"
+                size="sm"
+                forceTheme={useDarkHeaderChrome ? 'dark' : undefined}
               />
-            )}
-            <Logo
-              variant="full"
-              size="sm"
-              forceTheme={useDarkHeaderChrome ? 'dark' : undefined}
-            />
-          </div>
+            </div>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                className={`text-base font-body font-medium transition-colors ${
-                  isScrolled
-                    ? 'text-foreground/70 hover:text-foreground'
-                    : 'text-white/80 hover:text-white'
-                }`}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
+            {/* Desktop nav */}
+            <nav className="hidden md:flex items-center gap-7">
+              {NAV_LINKS.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`text-base font-body font-medium transition-colors whitespace-nowrap ${
+                    isScrolled
+                      ? 'text-foreground/70 hover:text-foreground'
+                      : 'text-white/80 hover:text-white'
+                  }`}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
 
           {/* Right side: Sign in + Theme toggle + Mobile menu toggle */}
           <div className="flex items-center gap-3 shrink-0">
