@@ -424,21 +424,23 @@ function RoadRibbonPaths({
   d,
   forceLight,
   pathRef,
+  compact = false,
 }: {
   d: string;
   forceLight: boolean;
   pathRef: React.RefObject<SVGPathElement | null>;
+  compact?: boolean;
 }) {
   return (
     <>
       {/* Subtle thin shadow below road */}
       <path
         d={d}
-        transform="translate(0, 1.5)"
+        transform={compact ? 'translate(0, 1)' : 'translate(0, 1.5)'}
         fill="none"
         stroke="#0A3D1F"
         strokeOpacity={forceLight ? 0.09 : 0.28}
-        strokeWidth={18.5}
+        strokeWidth={compact ? 12.5 : 18.5}
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
       />
@@ -448,7 +450,7 @@ function RoadRibbonPaths({
         d={d}
         fill="none"
         stroke="#E2E8F0"
-        strokeWidth={18}
+        strokeWidth={compact ? 12 : 18}
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
       />
@@ -458,7 +460,7 @@ function RoadRibbonPaths({
         d={d}
         fill="none"
         stroke="#7B8794"
-        strokeWidth={15}
+        strokeWidth={compact ? 10 : 15}
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
       />
@@ -469,8 +471,8 @@ function RoadRibbonPaths({
         fill="none"
         stroke="#FFFFFF"
         strokeOpacity={0.92}
-        strokeWidth={1.75}
-        strokeDasharray="6 6"
+        strokeWidth={compact ? 1.2 : 1.75}
+        strokeDasharray={compact ? '4.5 4.5' : '6 6'}
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
       />
@@ -520,7 +522,7 @@ function CurvyRouteTrack({
       const p2 = pathEl.getPointAtLength(Math.min(total, dist + 3));
 
       const boxW = boxEl?.clientWidth || 360;
-      const boxH = boxEl?.clientHeight || (isSmall ? 44 : 80);
+      const boxH = boxEl?.clientHeight || (isSmall ? 36 : 80);
       const dxPx = ((p2.x - p1.x) / 360) * boxW;
       const dyPx = ((p2.y - p1.y) / 88) * boxH;
       const rawAngle = (Math.atan2(dyPx, dxPx) * 180) / Math.PI;
@@ -582,7 +584,7 @@ function CurvyRouteTrack({
   return (
     <div
       ref={containerRef}
-      className="relative flex-1 h-11 sm:h-20 min-w-0 select-none"
+      className="relative flex-1 h-9 sm:h-20 min-w-0 select-none"
       aria-label={`Search progress: ${completedSteps} of 6 fields completed`}
     >
       {/* Straight road on smaller screens */}
@@ -596,6 +598,7 @@ function CurvyRouteTrack({
           d={SEARCH_ROAD_STRAIGHT}
           forceLight={forceLight}
           pathRef={straightPathRef}
+          compact
         />
       </svg>
 
