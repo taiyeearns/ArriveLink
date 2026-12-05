@@ -174,17 +174,15 @@ export default function AboutPage() {
           </div>
 
           <div className="p-7 sm:p-10 rounded-3xl border border-mist dark:border-white/10 bg-mist/40 dark:bg-dark-surface flex flex-col md:flex-row items-center gap-8">
-            {/* NAUS Logo Placeholder */}
-            <div
-              className="w-36 h-36 rounded-3xl bg-white dark:bg-dark-bg border-2 border-dashed border-emerald/40 flex flex-col items-center justify-center shrink-0 p-4 text-center shadow-sm"
-              aria-label="NAUS Institutional Partner Emblem"
-            >
-              <span className="font-display text-2xl font-extrabold tracking-tight text-forest dark:text-emerald">
-                NAUS
-              </span>
-              <span className="text-[10px] font-body font-semibold uppercase tracking-widest text-foreground/45 mt-1">
-                Official Partner
-              </span>
+            {/* NAUS Logo */}
+            <div className="relative w-36 h-36 sm:w-40 sm:h-40 rounded-3xl bg-white border border-mist dark:border-white/15 overflow-hidden shrink-0 p-2 shadow-sm">
+              <Image
+                src="/partners/naus_photo.jpg"
+                alt="National Association of University Students (NAUS) logo"
+                fill
+                sizes="160px"
+                className="object-contain p-2"
+              />
             </div>
 
             <div className="flex-1 text-center md:text-left">
