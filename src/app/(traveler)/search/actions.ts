@@ -3,11 +3,11 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sweepExpiredReservations } from '../booking/actions';
 
-// Time-of-day → departure time range mapping
+// Time-of-day -> full 24-hour departure time range mapping
 const TIME_RANGES: Record<string, { start: string; end: string }> = {
-  morning:   { start: '05:00', end: '11:59' },
-  afternoon: { start: '12:00', end: '16:59' },
-  evening:   { start: '17:00', end: '21:59' },
+  morning:   { start: '00:00:00', end: '11:59:59' },
+  afternoon: { start: '12:00:00', end: '16:59:59' },
+  evening:   { start: '17:00:00', end: '23:59:59' },
 };
 
 export interface SearchParams {

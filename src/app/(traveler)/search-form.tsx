@@ -354,7 +354,7 @@ const SEARCH_ROAD_STRAIGHT = 'M 14 44 L 346 44';
 function Bus3DIcon() {
   return (
     <svg
-      className="w-11 h-7 drop-shadow-md"
+      className="w-7 h-[18px] sm:w-11 sm:h-7 drop-shadow-md"
       viewBox="0 0 46 30"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -851,9 +851,9 @@ export function SearchForm({
           <Label forceLight={forceLight}>Time of Day</Label>
           <div className="grid grid-cols-3 gap-2 h-[54px]">
             {[
-              { value: 'morning', label: 'Morning', sub: '5AM - 12PM' },
+              { value: 'morning', label: 'Morning', sub: '12AM - 12PM' },
               { value: 'afternoon', label: 'Afternoon', sub: '12 - 5PM' },
-              { value: 'evening', label: 'Evening', sub: '5 - 10PM' },
+              { value: 'evening', label: 'Evening', sub: '5PM - 12AM' },
             ].map((t) => (
               <button
                 key={t.value}

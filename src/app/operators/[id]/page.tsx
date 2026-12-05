@@ -79,7 +79,7 @@ export default async function OperatorProfilePage({ params }: Props) {
       <LandingHeader />
 
       {/* HERO */}
-      <section className="bg-forest dark:bg-dark-surface pt-32 pb-16 px-5 relative overflow-hidden">
+      <section className="bg-[#0F1C14] pt-32 pb-16 px-5 relative overflow-hidden">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{ background: `radial-gradient(ellipse 60% 50% at 50% 0%, ${color}22 0%, transparent 70%)` }}

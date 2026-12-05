@@ -5,6 +5,7 @@ import { LandingHeader } from './landing-header';
 import { LandingFooter } from './landing-footer';
 import { PartnerCarousel } from './partner-carousel';
 import { HowItWorksCards } from './how-it-works-cards';
+import { ProblemRoad } from './problem-road';
 import { getPartnerOperators } from '@/app/operators/[id]/actions';
 
 export const dynamic = 'force-dynamic';
@@ -62,56 +63,9 @@ export default async function LandingPage() {
 
 
         {/* ════════════════════════════════════════════════════════════════
-            PROBLEM SECTION - "Sound Familiar?"
+            PROBLEM SECTION - "The Bad Road"
         ════════════════════════════════════════════════════════════════ */}
-        <section className="min-h-screen flex items-center bg-[#0F1C14] px-5 py-24">
-          <div className="max-w-6xl mx-auto w-full">
-            <p className="text-emerald text-sm uppercase tracking-widest font-semibold font-body text-center mb-4">The Problem</p>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-white text-center mb-6 leading-tight">
-              Sound familiar?
-            </h2>
-            <p className="text-center text-white/50 font-body text-lg max-w-xl mx-auto mb-16">
-              Decades of the same chaos. We&apos;re changing it.
-            </p>
-
-            <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                {
-                  img: '/case1.png',
-                  alt: 'Person rushing between terminals with luggage',
-                  title: 'Terminal Hopping',
-                  body: 'You visit 3 motor parks before finding the right company - and the bus already left.',
-                },
-                {
-                  img: '/case2.png',
-                  alt: 'Person shocked by price change on phone',
-                  title: 'Price Surprises',
-                  body: 'The website says \u20a612,000. You arrive and they charge \u20a622,000. No explanation.',
-                },
-                {
-                  img: '/case3.png',
-                  alt: 'Person confused with no bus information',
-                  title: 'Zero Information',
-                  body: 'Nobody knows which company is going where, when, or what they charge.',
-                },
-              ].map((item) => (
-                <div key={item.title} className="flex flex-col group">
-                  {/* Transparent image card with hover border */}
-                  <div className="relative w-full aspect-[4/3] mb-6 overflow-hidden rounded-3xl bg-white/5 border border-white/10 p-4 transition-all duration-300 group-hover:border-emerald/40 group-hover:bg-white/8">
-                    <Image
-                      src={item.img}
-                      alt={item.alt}
-                      fill
-                      className="object-contain p-2"
-                    />
-                  </div>
-                  <h3 className="font-display text-2xl sm:text-3xl text-white mb-3">{item.title}</h3>
-                  <p className="text-white/55 font-body text-base leading-relaxed">{item.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <ProblemRoad />
 
 
         {/* ════════════════════════════════════════════════════════════════

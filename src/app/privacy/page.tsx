@@ -117,7 +117,7 @@ export default function PrivacyPage() {
       <LandingHeader />
 
       {/* Header Banner */}
-      <section className="bg-forest dark:bg-dark-surface pt-32 pb-14 px-5">
+      <section className="bg-[#0F1C14] pt-32 pb-14 px-5">
         <div className="max-w-4xl mx-auto">
           <p className="text-emerald text-xs uppercase tracking-widest font-semibold font-body mb-3">
             Legal

@@ -75,8 +75,9 @@ export async function initializePayment(bookingId: string) {
   }
 
   const route = booking.route as unknown as { fare: number };
-  const fareAmount = Number(route.fare) * booking.seats_requested;
-  const convenienceFee = calcConvenienceFee(fareAmount);
+  const farePerSeat = Number(route.fare);
+  const fareAmount = farePerSeat * booking.seats_requested;
+  const convenienceFee = calcConvenienceFee(fareAmount, farePerSeat);
   const totalAmount = fareAmount + convenienceFee;
 
   // Env-controlled Admin Paystack subaccount routing

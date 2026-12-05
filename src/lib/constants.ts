@@ -2,10 +2,41 @@
 // ArriveLink - App Constants
 // ============================================================================
 
-// Payment
-export const CONVENIENCE_FEE_RATE = 0.01; // 1% of fare
-export function calcConvenienceFee(fareAmount: number): number {
-  return Math.round(fareAmount * CONVENIENCE_FEE_RATE);
+// Payment - tiered service fee based on operator's listed fare:
+//   0 - 10,000     : 2%
+//   10,001 - 20,000: 1.5%
+//   20,001 - 30,000: 1%
+//   30,001+        : 1% + 100
+export interface ConvenienceFeeRule {
+  rate: number;
+  flat: number;
+  label: string;
+  shortLabel: string;
+}
+
+export function getConvenienceFeeRule(listedFare: number): ConvenienceFeeRule {
+  const fare = Math.max(0, Number(listedFare) || 0);
+  if (fare <= 10000) {
+    return { rate: 0.02, flat: 0, label: '2% of fare', shortLabel: '2% fee' };
+  }
+  if (fare <= 20000) {
+    return { rate: 0.015, flat: 0, label: '1.5% of fare', shortLabel: '1.5% fee' };
+  }
+  if (fare <= 30000) {
+    return { rate: 0.01, flat: 0, label: '1% of fare', shortLabel: '1% fee' };
+  }
+  return {
+    rate: 0.01,
+    flat: 100,
+    label: '1% of fare + \u20a6100',
+    shortLabel: '1% + \u20a6100 fee',
+  };
+}
+
+export function calcConvenienceFee(fareAmount: number, listedFare?: number): number {
+  const tierFare = listedFare !== undefined ? listedFare : fareAmount;
+  const { rate, flat } = getConvenienceFeeRule(tierFare);
+  return Math.round(fareAmount * rate) + flat;
 }
 
 // Booking: 10-minute reservation window (no grace period)

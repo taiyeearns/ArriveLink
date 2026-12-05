@@ -140,7 +140,7 @@ export default async function AdminFinancePage() {
         <StatCard
           label="Platform Revenue"
           value={fmt(data.revenue)}
-          sub="1% convenience fee earned"
+          sub="Convenience fee earned"
           color="text-emerald"
         />
         <StatCard
@@ -178,7 +178,7 @@ export default async function AdminFinancePage() {
                   <tr className="border-b border-mist dark:border-white/10">
                     <th className="text-left py-3 px-4 font-label text-xs text-foreground/40">Date</th>
                     <th className="text-right py-3 px-4 font-label text-xs text-foreground/40">Amount Paid</th>
-                    <th className="text-right py-3 px-4 font-label text-xs text-foreground/40">Our Fee (1%)</th>
+                    <th className="text-right py-3 px-4 font-label text-xs text-foreground/40">Our Fee</th>
                     <th className="text-left py-3 px-4 font-label text-xs text-foreground/40">Booking ID</th>
                   </tr>
                 </thead>

@@ -29,7 +29,7 @@ const SECTIONS = [
       },
       {
         label: 'Pricing and convenience fee:',
-        text: 'Fares displayed on ArriveLink are set by the transport operator. A 1% platform convenience fee is added per transaction to cover booking infrastructure and digital ticketing.',
+        text: 'Fares displayed on ArriveLink are set by the transport operator. A tiered platform convenience fee (2% for fares up to ₦10,000; 1.5% for ₦10,001 to ₦20,000; 1% for ₦20,001 to ₦30,000; and 1% + ₦100 above ₦30,000) is added per transaction to cover booking infrastructure and digital ticketing.',
       },
       {
         label: 'Payment processing:',
@@ -46,7 +46,7 @@ const SECTIONS = [
       },
       {
         label: 'No-Refund Policy:',
-        text: 'All confirmed and paid bookings on ArriveLink are final and strictly non-refundable. Both ticket fares and the 1% convenience fee cannot be refunded once payment has been completed and your seat is confirmed.',
+        text: 'All confirmed and paid bookings on ArriveLink are final and strictly non-refundable. Both ticket fares and the convenience fee cannot be refunded once payment has been completed and your seat is confirmed.',
       },
       {
         label: 'Punctuality at departure:',
@@ -88,7 +88,7 @@ export default function TermsPage() {
       <LandingHeader />
 
       {/* Header Banner */}
-      <section className="bg-forest dark:bg-dark-surface pt-32 pb-14 px-5">
+      <section className="bg-[#0F1C14] pt-32 pb-14 px-5">
         <div className="max-w-4xl mx-auto">
           <p className="text-emerald text-xs uppercase tracking-widest font-semibold font-body mb-3">
             Legal

@@ -38,9 +38,9 @@ export default async function SearchResultsPage({ searchParams }: Props) {
     : '';
 
   const timeLabel: Record<string, string> = {
-    morning: 'Morning (5AM - 12PM)',
+    morning: 'Morning (12AM - 12PM)',
     afternoon: 'Afternoon (12 - 5PM)',
-    evening: 'Evening (5 - 10PM)',
+    evening: 'Evening (5PM - 12AM)',
   };
 
   return (

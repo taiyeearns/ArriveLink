@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { getConvenienceFeeRule } from '@/lib/constants';
 
 type SortField = 'price' | 'rating';
 type SortDir = 'asc' | 'desc';
@@ -176,7 +177,9 @@ export function SearchResultsList({ routes, travelDate }: SearchResultsListProps
                   <p className="font-display text-2xl font-bold text-foreground">
                     ₦{Number(route.fare).toLocaleString()}
                   </p>
-                  <p className="text-[10px] text-foreground/40 font-body">per seat + 1% fee</p>
+                  <p className="text-[10px] text-foreground/40 font-body">
+                    per seat + {getConvenienceFeeRule(Number(route.fare)).shortLabel}
+                  </p>
                 </div>
                 <Link href={`/booking/${route.id}${travelDate ? `?date=${travelDate}` : ''}`}>
                   <button className="px-5 py-2.5 bg-forest text-white rounded-xl font-body text-sm font-medium hover:bg-pine transition-colors cursor-pointer">

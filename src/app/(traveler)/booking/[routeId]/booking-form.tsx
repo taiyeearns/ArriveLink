@@ -21,7 +21,7 @@ export function BookingForm({ routeId, fare, seatsAvailable, travelDate }: Booki
   const router = useRouter();
 
   const totalFare = fare * seats;
-  const convenienceFee = calcConvenienceFee(totalFare);
+  const convenienceFee = calcConvenienceFee(totalFare, fare);
   const totalAmount = totalFare + convenienceFee;
 
   async function handleBook() {

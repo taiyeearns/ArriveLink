@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { BookingForm } from './booking-form';
-import { CONVENIENCE_FEE_RATE } from '@/lib/constants';
+import { getConvenienceFeeRule } from '@/lib/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -112,7 +112,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
             </div>
             <div className="flex justify-between">
               <span className="text-foreground/50">Convenience fee</span>
-              <span className="font-medium text-foreground">{(CONVENIENCE_FEE_RATE * 100).toFixed(0)}% of fare</span>
+              <span className="font-medium text-foreground">{getConvenienceFeeRule(Number(route.fare)).label}</span>
             </div>
             <div className="flex justify-between text-xs text-foreground/40">
               <span>Seats available</span>

@@ -52,7 +52,7 @@ export default async function PaymentPage({ params }: Props) {
   };
   const farePerSeat = Number(route.fare);
   const totalFare = farePerSeat * booking.seats_requested;
-  const convenienceFee = calcConvenienceFee(totalFare);
+  const convenienceFee = calcConvenienceFee(totalFare, farePerSeat);
   const totalAmount = totalFare + convenienceFee;
 
   const gr = route.general_route;

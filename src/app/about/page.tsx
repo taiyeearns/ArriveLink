@@ -18,7 +18,7 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: '02',
     title: 'Reserve & Pay Transparently',
-    body: 'Lock your seats for 10 minutes and check out securely through Paystack with upfront operator fares and a clear 1% convenience fee.',
+    body: 'Lock your seats for 10 minutes and check out securely through Paystack with upfront operator fares and a transparent tiered convenience fee (from 1%).',
   },
   {
     step: '03',
@@ -50,7 +50,7 @@ export default function AboutPage() {
       <LandingHeader />
 
       {/* HERO */}
-      <section className="bg-forest dark:bg-dark-surface pt-32 pb-20 px-5 relative overflow-hidden">
+      <section className="bg-[#0F1C14] pt-32 pb-20 px-5 relative overflow-hidden">
         <div className="max-w-5xl mx-auto relative">
           <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight max-w-3xl mb-6">
             Travel Across Nigeria Without the Guesswork.
@@ -64,7 +64,7 @@ export default function AboutPage() {
               { value: '36+', label: 'States Covered' },
               { value: '10 min', label: 'Seat Reservation Hold' },
               { value: '100%', label: 'Verified Operators' },
-              { value: '1%', label: 'Transparent Booking Fee' },
+              { value: 'From 1%', label: 'Transparent Booking Fee' },
             ].map((stat) => (
               <div
                 key={stat.label}
@@ -249,7 +249,7 @@ export default function AboutPage() {
         </section>
 
         {/* BOTTOM CTA */}
-        <section className="bg-forest dark:bg-dark-surface py-16 px-5">
+        <section className="bg-[#0F1C14] py-16 px-5">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mb-4">
               Ready to travel smarter?
