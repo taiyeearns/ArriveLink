@@ -55,7 +55,7 @@ export default async function LandingPage() {
             </p>
 
             {/* Search form card */}
-            <div className="relative bg-white/98 backdrop-blur border border-white/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-left max-w-3xl mx-auto" style={{ zIndex: 20, isolation: 'isolate' }}>
+            <div id="hero-search" className="relative scroll-mt-28 bg-white/98 backdrop-blur border border-white/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-left max-w-3xl mx-auto" style={{ zIndex: 20, isolation: 'isolate' }}>
               <SearchForm forceLight />
             </div>
           </div>
@@ -99,7 +99,7 @@ export default async function LandingPage() {
           </div>
 
           <Link
-            href="/search"
+            href="#hero-search"
             className="mt-16 inline-flex items-center gap-2 px-8 py-4 bg-forest text-white rounded-2xl font-body font-semibold text-lg hover:bg-pine transition-all shadow-lg hover:shadow-xl active:scale-[0.98]"
           >
             Find a Bus Now
@@ -187,7 +187,7 @@ export default async function LandingPage() {
                     Create Free Account
                   </Link>
                   <Link
-                    href="/search"
+                    href="#hero-search"
                     className="flex-1 flex items-center justify-center px-6 py-4 border border-white/20 text-white rounded-2xl font-body font-semibold text-base hover:bg-white/10 transition-all"
                   >
                     Search Buses

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 export const MOBILE_NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
-  { label: 'Search Routes', href: '/search' },
+  { label: 'Search Routes', href: '/#hero-search' },
   { label: 'How It Works', href: '/#how-it-works' },
   { label: 'For Operators', href: '/contact' },
   { label: 'Sign In', href: '/onboarding' },
