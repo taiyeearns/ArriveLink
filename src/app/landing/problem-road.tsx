@@ -375,13 +375,17 @@ export function ProblemRoad() {
               strokeDasharray: totalLength,
               strokeDashoffset: totalLength,
             });
-            gsap.set(busEl, {
-              top: 0,
-              left: 0,
-              xPercent: 0,
-              yPercent: 0,
-              clearProps: 'transform',
-            });
+            const resetBusToOrigin = () => {
+              busEl.style.translate = 'none';
+              gsap.set(busEl, {
+                top: 0,
+                left: 0,
+                xPercent: 0,
+                yPercent: 0,
+                clearProps: 'transform',
+              });
+            };
+            resetBusToOrigin();
 
             const tl = gsap.timeline({
               scrollTrigger: {
@@ -389,6 +393,8 @@ export function ProblemRoad() {
                 start: 'top 55%',
                 end: 'bottom 85%',
                 scrub: 0.6,
+                invalidateOnRefresh: true,
+                onRefreshInit: resetBusToOrigin,
               },
             });
 
@@ -416,6 +422,10 @@ export function ProblemRoad() {
             );
 
             buildStopReveals(tl, true);
+
+            return () => {
+              busEl.style.translate = '';
+            };
           } else {
             const roadPath = mobileOverlayPathRef.current;
             const dashMask = mobileDashMaskPathRef.current;
@@ -428,13 +438,17 @@ export function ProblemRoad() {
               strokeDasharray: totalLength,
               strokeDashoffset: totalLength,
             });
-            gsap.set(busEl, {
-              top: 0,
-              left: 0,
-              xPercent: 0,
-              yPercent: 0,
-              clearProps: 'transform',
-            });
+            const resetBusToOrigin = () => {
+              busEl.style.translate = 'none';
+              gsap.set(busEl, {
+                top: 0,
+                left: 0,
+                xPercent: 0,
+                yPercent: 0,
+                clearProps: 'transform',
+              });
+            };
+            resetBusToOrigin();
 
             const tl = gsap.timeline({
               scrollTrigger: {
@@ -442,6 +456,8 @@ export function ProblemRoad() {
                 start: 'top 55%',
                 end: 'bottom 85%',
                 scrub: 0.6,
+                invalidateOnRefresh: true,
+                onRefreshInit: resetBusToOrigin,
               },
             });
 
@@ -469,6 +485,10 @@ export function ProblemRoad() {
             );
 
             buildStopReveals(tl, false);
+
+            return () => {
+              busEl.style.translate = '';
+            };
           }
         }
       );

@@ -10,24 +10,14 @@ const syne = Syne({
   weight: ['400', '500', '600', '700', '800'],
 });
 
-const aeonik = localFont({
-  variable: '--font-aeonik',
+const overusedGrotesk = localFont({
+  variable: '--font-overused-grotesk',
   display: 'swap',
   src: [
-    { path: '../../aeonik-font/Aeonik-Thin.ttf', weight: '100', style: 'normal' },
-    { path: '../../aeonik-font/Aeonik-ThinItalic.ttf', weight: '100', style: 'italic' },
-    { path: '../../aeonik-font/Aeonik-Air.ttf', weight: '200', style: 'normal' },
-    { path: '../../aeonik-font/Aeonik-AirItalic.ttf', weight: '200', style: 'italic' },
-    { path: '../../aeonik-font/Aeonik-Light.ttf', weight: '300', style: 'normal' },
-    { path: '../../aeonik-font/Aeonik-LightItalic.ttf', weight: '300', style: 'italic' },
-    { path: '../../aeonik-font/Aeonik-Regular.ttf', weight: '400', style: 'normal' },
-    { path: '../../aeonik-font/Aeonik-RegularItalic.ttf', weight: '400', style: 'italic' },
-    { path: '../../aeonik-font/Aeonik-Medium.ttf', weight: '500', style: 'normal' },
-    { path: '../../aeonik-font/Aeonik-MediumItalic.ttf', weight: '500', style: 'italic' },
-    { path: '../../aeonik-font/Aeonik-Bold.ttf', weight: '700', style: 'normal' },
-    { path: '../../aeonik-font/Aeonik-BoldItalic.ttf', weight: '700', style: 'italic' },
-    { path: '../../aeonik-font/Aeonik-Black.ttf', weight: '900', style: 'normal' },
-    { path: '../../aeonik-font/Aeonik-BlackItalic.ttf', weight: '900', style: 'italic' },
+    { path: '../../overused-grotesk-font/OverusedGroteskRoman-Roman.woff2', weight: '400', style: 'normal' },
+    { path: '../../overused-grotesk-font/OverusedGroteskRoman-Medium.woff2', weight: '500', style: 'normal' },
+    { path: '../../overused-grotesk-font/OverusedGroteskRoman-SemiBold.woff2', weight: '600', style: 'normal' },
+    { path: '../../overused-grotesk-font/OverusedGroteskRoman-Bold.woff2', weight: '700', style: 'normal' },
   ],
 });
 
@@ -76,7 +66,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${syne.variable} ${aeonik.variable} ${dmMono.variable} h-full`}
+      className={`${syne.variable} ${overusedGrotesk.variable} ${dmMono.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

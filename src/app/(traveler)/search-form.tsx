@@ -631,9 +631,23 @@ function CurvyRouteTrack({
   );
 }
 
-function Label({ children, forceLight }: { children: React.ReactNode; forceLight?: boolean }) {
+function Label({
+  children,
+  forceLight,
+  landingScale,
+}: {
+  children: React.ReactNode;
+  forceLight?: boolean;
+  landingScale?: boolean;
+}) {
   return (
-    <p className={`text-xs font-bold uppercase tracking-widest mb-2.5 ${forceLight ? 'text-forest/80' : 'text-foreground/80'}`}>
+    <p
+      className={`mb-2.5 ${
+        landingScale
+          ? 'text-[15px] font-semibold tracking-normal'
+          : 'text-xs font-bold uppercase tracking-widest'
+      } ${forceLight ? 'text-forest/80' : 'text-foreground/80'}`}
+    >
       {children}
     </p>
   );
@@ -643,6 +657,7 @@ function Label({ children, forceLight }: { children: React.ReactNode; forceLight
 
 export function SearchForm({
   forceLight = false,
+  landingScale = false,
   defaultFromState = '',
   defaultFromCity = '',
   defaultToState = '',
@@ -651,6 +666,7 @@ export function SearchForm({
   defaultTimeOfDay = '',
 }: {
   forceLight?: boolean;
+  landingScale?: boolean;
   defaultFromState?: string; defaultFromCity?: string;
   defaultToState?: string; defaultToCity?: string;
   defaultDate?: string; defaultTimeOfDay?: string;
@@ -739,8 +755,11 @@ export function SearchForm({
               className={`w-4 h-4 shrink-0 ${forceLight ? 'text-pine' : 'text-pine dark:text-emerald'}`}
             />
             <span
-              className={`text-xs font-bold uppercase tracking-widest ${forceLight ? 'text-forest/85' : 'text-foreground/85'
-                }`}
+              className={`${
+                landingScale
+                  ? 'text-[15px] font-bold uppercase tracking-wider'
+                  : 'text-xs font-bold uppercase tracking-widest'
+              } ${forceLight ? 'text-forest/85' : 'text-foreground/85'}`}
             >
               From
             </span>
@@ -752,7 +771,11 @@ export function SearchForm({
           {/* To anchor moved to the right end of the card with city icon */}
           <div className="flex items-center justify-end gap-1.5 shrink-0">
             <span
-              className={`text-xs font-bold uppercase tracking-widest ${canSearch
+              className={`${
+                landingScale
+                  ? 'text-[15px] font-bold uppercase tracking-wider'
+                  : 'text-xs font-bold uppercase tracking-widest'
+              } ${canSearch
                 ? forceLight
                   ? 'text-pine'
                   : 'text-pine dark:text-emerald'
@@ -784,7 +807,13 @@ export function SearchForm({
               <LocationPinIcon
                 className={`w-3.5 h-3.5 shrink-0 ${forceLight ? 'text-pine' : 'text-pine dark:text-emerald'}`}
               />
-              <span className={`text-[11px] font-bold uppercase tracking-widest ${forceLight ? 'text-forest/75' : 'text-foreground/75'}`}>
+              <span
+                className={`${
+                  landingScale
+                    ? 'text-[15px] font-bold uppercase tracking-wider'
+                    : 'text-[11px] font-bold uppercase tracking-widest'
+                } ${forceLight ? 'text-forest/75' : 'text-foreground/75'}`}
+              >
                 Origin
               </span>
             </div>
@@ -812,7 +841,13 @@ export function SearchForm({
               <LocationPinIcon
                 className={`w-3.5 h-3.5 shrink-0 ${forceLight ? 'text-forest/75' : 'text-pine dark:text-emerald'}`}
               />
-              <span className={`text-[11px] font-bold uppercase tracking-widest ${forceLight ? 'text-forest/75' : 'text-foreground/75'}`}>
+              <span
+                className={`${
+                  landingScale
+                    ? 'text-[15px] font-bold uppercase tracking-wider'
+                    : 'text-[11px] font-bold uppercase tracking-widest'
+                } ${forceLight ? 'text-forest/75' : 'text-foreground/75'}`}
+              >
                 Destination
               </span>
             </div>
@@ -841,7 +876,7 @@ export function SearchForm({
 
         {/* Travel Date */}
         <div className="flex-1 sm:pr-4">
-          <Label forceLight={forceLight}>Travel Date</Label>
+          <Label forceLight={forceLight} landingScale={landingScale}>Travel Date</Label>
           <CalendarPicker value={date} onChange={setDate} forceLight={forceLight} />
         </div>
 
@@ -851,8 +886,8 @@ export function SearchForm({
 
         {/* Time of Day */}
         <div className="flex-1 sm:pl-4">
-          <Label forceLight={forceLight}>Time of Day</Label>
-          <div className="grid grid-cols-3 gap-2 h-[54px]">
+          <Label forceLight={forceLight} landingScale={landingScale}>Time of Day</Label>
+          <div className={`grid grid-cols-3 gap-2 ${landingScale ? 'min-h-[58px]' : 'h-[54px]'}`}>
             {[
               { value: 'morning', label: 'Morning', sub: '12AM - 12PM' },
               { value: 'afternoon', label: 'Afternoon', sub: '12 - 5PM' },
@@ -864,7 +899,7 @@ export function SearchForm({
                 onClick={() => setTimeOfDay(t.value)}
                 className={`
                   flex items-center justify-center gap-2 rounded-xl border font-semibold
-                  font-body transition-all cursor-pointer h-full px-2
+                  font-body transition-all cursor-pointer h-full px-2 py-2
                   ${timeOfDay === t.value
                     ? 'bg-forest border-forest text-white shadow-sm'
                     : forceLight
@@ -876,8 +911,8 @@ export function SearchForm({
                   {timeIcons[t.value]}
                 </span>
                 <span className="leading-tight text-center">
-                  <span className="block text-sm">{t.label}</span>
-                  <span className={`block text-[10px] font-medium ${timeOfDay === t.value ? 'text-white/80' : (forceLight ? 'text-forest/75' : 'text-foreground/75')}`}>
+                  <span className={`block ${landingScale ? 'text-[15px]' : 'text-sm'}`}>{t.label}</span>
+                  <span className={`block font-medium ${landingScale ? 'text-[11px] sm:text-xs' : 'text-[10px]'} ${timeOfDay === t.value ? 'text-white/80' : (forceLight ? 'text-forest/75' : 'text-foreground/75')}`}>
                     {t.sub}
                   </span>
                 </span>
@@ -890,7 +925,9 @@ export function SearchForm({
       {/* -- Search ---------------------------------------------------------- */}
       <Button
         type="submit"
-        className={`w-full ${forceLight ? 'dark:bg-forest dark:hover:bg-pine dark:text-white' : ''}`}
+        className={`w-full ${
+          landingScale ? 'text-[17px] sm:text-lg py-4 px-8' : ''
+        } ${forceLight ? 'dark:bg-forest dark:hover:bg-pine dark:text-white' : ''}`}
         size="lg"
         disabled={!canSearch}
       >

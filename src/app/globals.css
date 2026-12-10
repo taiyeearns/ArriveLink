@@ -52,8 +52,8 @@
 
   /* Typography - CSS variables set by next/font */
   --font-display: var(--font-syne);
-  --font-body: var(--font-aeonik);
-  --font-sans: var(--font-aeonik);
+  --font-body: var(--font-overused-grotesk);
+  --font-sans: var(--font-overused-grotesk);
   --font-mono: var(--font-dm-mono);
 }
 

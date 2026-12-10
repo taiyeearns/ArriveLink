@@ -13,7 +13,7 @@ const NAV_LINKS = [
   { href: '/contact', label: 'For Operators' },
 ];
 
-export function LandingHeader() {
+export function LandingHeader({ forceLight = false }: { forceLight?: boolean } = {}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -32,13 +32,20 @@ export function LandingHeader() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-[70] transition-all duration-300 ${
-          isScrolled && !mobileOpen
-            ? 'bg-white/95 dark:bg-dark-bg/95 backdrop-blur-md border-b border-mist dark:border-white/5 shadow-sm'
-            : 'bg-transparent border-b border-transparent'
-        }`}
+        className={`fixed top-0 left-0 right-0 z-[70] transition-all duration-300 ${isScrolled && !mobileOpen
+          ? forceLight
+            ? 'bg-white/95 backdrop-blur-md border-b border-mist shadow-sm'
+            : 'bg-white/95 dark:bg-dark-bg/95 backdrop-blur-md border-b border-mist dark:border-white/5 shadow-sm'
+          : 'bg-transparent border-b border-transparent'
+          }`}
       >
-        <div className="w-full px-5 sm:px-8 lg:px-10 h-18 sm:h-20 flex items-center justify-between gap-4">
+        <div
+          className={`w-full flex items-center justify-between gap-4 ${
+            forceLight
+              ? 'px-5 md:px-10 lg:px-12 h-18 md:h-[88px]'
+              : 'px-5 sm:px-8 lg:px-10 h-18 sm:h-20'
+          }`}
+        >
           {/* Left side: Back + Logo */}
           <div className="flex items-center gap-2.5 min-w-0 md:flex-1">
             {!mobileOpen && (
@@ -49,22 +56,49 @@ export function LandingHeader() {
                 variant={useDarkHeaderChrome ? 'overlay-dark' : 'default'}
               />
             )}
-            <Logo
-              variant="full"
-              size="sm"
-              forceTheme={useDarkHeaderChrome ? 'dark' : undefined}
-            />
+            {forceLight ? (
+              <>
+                <div className="md:hidden">
+                  <Logo
+                    variant="full"
+                    size="sm"
+                    forceTheme={useDarkHeaderChrome ? 'dark' : 'light'}
+                  />
+                </div>
+                <div className="hidden md:flex">
+                  <Logo
+                    variant="full"
+                    size="md"
+                    forceTheme={useDarkHeaderChrome ? 'dark' : 'light'}
+                  />
+                </div>
+              </>
+            ) : (
+              <Logo
+                variant="full"
+                size="sm"
+                forceTheme={useDarkHeaderChrome ? 'dark' : undefined}
+              />
+            )}
           </div>
 
           {/* Desktop nav - centered */}
-          <nav className="hidden md:flex items-center justify-center gap-7 lg:gap-9 shrink-0">
+          <nav
+            className={`hidden md:flex items-center justify-center shrink-0 ${
+              forceLight ? 'gap-10 lg:gap-12' : 'gap-7 lg:gap-9'
+            }`}
+          >
             {NAV_LINKS.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
-                className={`text-base font-body font-medium transition-colors whitespace-nowrap ${
+                className={`font-body font-medium transition-colors whitespace-nowrap ${
+                  forceLight ? 'text-[17px] lg:text-[18px]' : 'text-base'
+                } ${
                   isScrolled
-                    ? 'text-foreground/70 hover:text-foreground'
+                    ? forceLight
+                      ? 'text-forest/75 hover:text-forest'
+                      : 'text-foreground/70 hover:text-foreground'
                     : 'text-white/80 hover:text-white'
                 }`}
               >
@@ -77,7 +111,9 @@ export function LandingHeader() {
           <div className="flex items-center justify-end gap-3 shrink-0 md:flex-1">
             <Link
               href="/onboarding"
-              className={`hidden md:inline-flex text-base font-body font-semibold px-6 py-3 rounded-xl transition-all ${
+              className={`hidden md:inline-flex font-body font-semibold rounded-xl transition-all whitespace-nowrap ${
+                forceLight ? 'text-[17px] px-7 py-3.5' : 'text-base px-6 py-3'
+              } ${
                 isScrolled
                   ? 'bg-forest text-white hover:bg-pine'
                   : 'bg-white text-forest hover:bg-white/90'
@@ -86,7 +122,7 @@ export function LandingHeader() {
               Sign in
             </Link>
 
-            <ThemeToggle />
+            {!forceLight && <ThemeToggle />}
 
             <MobileMenuToggle
               isOpen={mobileOpen}

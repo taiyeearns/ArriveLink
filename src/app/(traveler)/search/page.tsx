@@ -151,16 +151,36 @@ async function SearchResults({
   if (routes.length === 0) {
     return (
       <Card>
-        <CardContent className="py-10 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-muted-bg flex items-center justify-center mx-auto mb-4">
-            <svg className="w-7 h-7 text-foreground/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <CardContent className="py-10 px-6 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-mist dark:bg-emerald/10 flex items-center justify-center mx-auto mb-4 text-forest dark:text-emerald">
+            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </div>
-          <h2 className="font-display text-base font-semibold text-foreground mb-1">No buses found</h2>
-          <p className="text-sm text-foreground/50 font-body">
-            No available buses on this corridor for the selected date and time. Try a different time of day.
+          <h2 className="font-display text-lg font-semibold text-foreground mb-2">
+            We are coming to your location soon
+          </h2>
+          <p className="text-sm text-foreground/60 font-body max-w-md mx-auto mb-6 leading-relaxed">
+            We don&apos;t have active buses for {fromCity} to {toCity}
+            {timeOfDay ? ' at this time of day' : ''} yet. Join our waitlist and be the first to know as soon as this route goes live.
           </p>
+          <a
+            href="https://tally.so/r/EqxvgB"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-display font-semibold text-sm inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-forest dark:bg-emerald text-white hover:bg-pine dark:hover:bg-lime shadow-sm hover:shadow-md transition-all duration-200"
+          >
+            Join the Waitlist
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+          {timeOfDay && (
+            <p className="text-xs text-foreground/45 font-body mt-4">
+              You can also modify your search above to check a different time of day.
+            </p>
+          )}
         </CardContent>
       </Card>
     );
