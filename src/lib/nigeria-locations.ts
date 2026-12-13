@@ -49,8 +49,19 @@ export const NIGERIA_STATES: NigeriaState[] = [
   { name: 'Zamfara', cities: ['Gusau', 'Kaura Namoda', 'Talata Mafara', 'Anka', 'Maradun', 'Maru'] },
 ];
 
-/** Returns cities for a given state name. Returns [] if state not found. */
-export function getCitiesForState(stateName: string): string[] {
+/** Default state -> cities map from static seed data */
+export const DEFAULT_LOCATIONS_MAP: Record<string, string[]> = Object.fromEntries(
+  NIGERIA_STATES.map((s) => [s.name, s.cities])
+);
+
+/** Returns cities for a given state name using an optional merged locations map. */
+export function getCitiesForState(
+  stateName: string,
+  locationsMap?: Record<string, string[]>
+): string[] {
+  if (locationsMap && stateName in locationsMap) {
+    return locationsMap[stateName] || [];
+  }
   const found = NIGERIA_STATES.find((s) => s.name === stateName);
   return found ? found.cities : [];
 }

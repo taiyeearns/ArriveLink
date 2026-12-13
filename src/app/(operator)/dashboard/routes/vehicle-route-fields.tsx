@@ -40,10 +40,12 @@ function RequiredStar() {
 
 export function VehicleRouteFields({
   generalRoutes = [],
+  locationsMap,
   defaultValues,
   disabled = false,
 }: {
   generalRoutes?: GeneralRouteOption[];
+  locationsMap?: Record<string, string[]>;
   defaultValues?: VehicleRouteDefaultValues;
   disabled?: boolean;
 }) {
@@ -54,8 +56,14 @@ export function VehicleRouteFields({
   const [destCity, setDestCity] = useState(defaultValues?.destCity ?? '');
   const [vehicleType, setVehicleType] = useState(defaultValues?.vehicleType || 'Bus');
 
-  const originCities = getCitiesForState(originState);
-  const destCities   = getCitiesForState(destState);
+  const rawOriginCities = getCitiesForState(originState, locationsMap);
+  const rawDestCities   = getCitiesForState(destState, locationsMap);
+  const originCities = originCity && !rawOriginCities.includes(originCity)
+    ? [originCity, ...rawOriginCities]
+    : rawOriginCities;
+  const destCities = destCity && !rawDestCities.includes(destCity)
+    ? [destCity, ...rawDestCities]
+    : rawDestCities;
 
   function handleCorridorPreset(corridorId: string) {
     setSelectedCorridorId(corridorId);

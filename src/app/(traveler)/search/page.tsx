@@ -5,6 +5,7 @@ import { SearchForm } from '../search-form';
 import Link from 'next/link';
 import { SearchResultsList } from './search-results-list';
 import { MIN_BOOKING_DATE } from '@/lib/constants';
+import { getMergedLocationsMap } from '@/lib/locations';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,10 @@ interface Props {
 }
 
 export default async function SearchResultsPage({ searchParams }: Props) {
-  const sp = await searchParams;
+  const [sp, locationsMap] = await Promise.all([
+    searchParams,
+    getMergedLocationsMap(),
+  ]);
   const fromState  = sp.from_state  || '';
   const fromCity   = sp.from_city   || '';
   const toState    = sp.to_state    || '';
@@ -76,6 +80,7 @@ export default async function SearchResultsPage({ searchParams }: Props) {
           <Card>
             <CardContent className="pt-4 pb-4">
               <SearchForm
+                locationsMap={locationsMap}
                 defaultFromState={fromState}
                 defaultFromCity={fromCity}
                 defaultToState={toState}

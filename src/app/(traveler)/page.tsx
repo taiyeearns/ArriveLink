@@ -1,10 +1,12 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Logo } from '@/components/ui/logo';
 import { SearchForm } from './search-form';
+import { getMergedLocationsMap } from '@/lib/locations';
 
 export const dynamic = 'force-dynamic';
 
-export default function TravelerHomePage() {
+export default async function TravelerHomePage() {
+  const locationsMap = await getMergedLocationsMap();
   return (
     <div className="space-y-6">
       {/* Hero */}
@@ -25,7 +27,7 @@ export default function TravelerHomePage() {
       <Card className="shadow-lg border-0">
         <CardContent className="pt-6 pb-6">
           <p className="font-label text-foreground/40 mb-4">Find your ride</p>
-          <SearchForm />
+          <SearchForm locationsMap={locationsMap} />
         </CardContent>
       </Card>
 

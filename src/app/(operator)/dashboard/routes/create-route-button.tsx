@@ -7,7 +7,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { createRoute } from './actions';
 import { VehicleRouteFields, type GeneralRouteOption } from './vehicle-route-fields';
 
-export function CreateRouteButton({ generalRoutes = [] }: { generalRoutes?: GeneralRouteOption[] }) {
+export function CreateRouteButton({
+  generalRoutes = [],
+  locationsMap,
+}: {
+  generalRoutes?: GeneralRouteOption[];
+  locationsMap?: Record<string, string[]>;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -53,7 +59,7 @@ export function CreateRouteButton({ generalRoutes = [] }: { generalRoutes?: Gene
         </div>
 
         <form key={formKey} onSubmit={handleSubmit} className="space-y-4">
-          <VehicleRouteFields generalRoutes={generalRoutes} />
+          <VehicleRouteFields generalRoutes={generalRoutes} locationsMap={locationsMap} />
 
           {error && (
             <div className="p-3 rounded-xl bg-error-bg border border-error-border">

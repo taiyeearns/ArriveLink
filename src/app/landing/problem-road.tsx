@@ -5,6 +5,7 @@ import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+import { GradientBoldCard } from '@/components/ui/gradient-bold-card';
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
@@ -734,63 +735,69 @@ export function ProblemRoad() {
 
           <article
             ref={stop1CardRef}
-            className="ml-20 sm:ml-24 lg:ml-0 lg:mr-4 flex-1 lg:flex-none lg:w-full min-w-0 max-w-md rounded-3xl bg-dark-surface/95 border border-emerald/25 p-6 sm:p-8 shadow-xl"
+            className="ml-20 sm:ml-24 lg:ml-0 lg:mr-4 flex-1 lg:flex-none lg:w-full min-w-0 max-w-md flex"
           >
-            <div className="flex items-center justify-between gap-2 mb-4">
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald">
-                Stop 01
-              </span>
-              <span
-                ref={busLeftTagRef}
-                className="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-lime/15 text-lime border border-lime/35"
-              >
-                BUS LEFT
-              </span>
-            </div>
-
-            {/* Park hopping mini signs */}
-            <div className="flex flex-wrap items-center gap-2 mb-4">
-              {['PARK 1', 'PARK 2', 'PARK 3'].map((park, idx) => (
-                <span
-                  key={park}
-                  ref={(el) => {
-                    parkSignRefs.current[idx] = el;
-                  }}
-                  className={`font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg border ${
-                    idx === 2
-                      ? 'bg-lime/15 border-lime/40 text-lime'
-                      : 'bg-forest/70 border-white/15 text-mist/80'
-                  }`}
-                >
-                  {park}
+            <GradientBoldCard
+              accent="emerald"
+              className="w-full !rounded-3xl shadow-xl"
+              innerClassName="p-6 sm:p-8 !rounded-[22px]"
+            >
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald">
+                  Stop 01
                 </span>
-              ))}
-            </div>
-
-            <div className="relative w-full aspect-[4/3] mb-5 overflow-hidden rounded-2xl bg-forest/70 border border-white/10">
-              <div
-                ref={(el) => {
-                  caseImageRefs.current[0] = el;
-                }}
-                className="relative w-full h-full"
-              >
-                <Image
-                  src="/case1.png"
-                  alt="Person rushing between terminals with luggage"
-                  fill
-                  sizes="(max-width: 768px) 85vw, 400px"
-                  className="object-contain p-3"
-                  onLoad={() => ScrollTrigger.refresh()}
-                />
+                <span
+                  ref={busLeftTagRef}
+                  className="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-lime/15 text-lime border border-lime/35"
+                >
+                  BUS LEFT
+                </span>
               </div>
-            </div>
 
-            <h3 className="font-display text-2xl sm:text-3xl text-white mb-3">
-              Terminal Hopping
-            </h3>
-            <p className="text-mist/80 font-body text-base leading-relaxed">
-              You visit 3 motor parks before finding the right company - and the bus already left.
-            </p>
+              {/* Park hopping mini signs */}
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                {['PARK 1', 'PARK 2', 'PARK 3'].map((park, idx) => (
+                  <span
+                    key={park}
+                    ref={(el) => {
+                      parkSignRefs.current[idx] = el;
+                    }}
+                    className={`font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg border ${
+                      idx === 2
+                        ? 'bg-lime/15 border-lime/40 text-lime'
+                        : 'bg-forest/70 border-white/15 text-mist/80'
+                    }`}
+                  >
+                    {park}
+                  </span>
+                ))}
+              </div>
+
+              <div className="relative w-full aspect-[4/3] mb-5 overflow-hidden rounded-2xl bg-forest/70 border border-white/10">
+                <div
+                  ref={(el) => {
+                    caseImageRefs.current[0] = el;
+                  }}
+                  className="relative w-full h-full"
+                >
+                  <Image
+                    src="/case1.png"
+                    alt="Person rushing between terminals with luggage"
+                    fill
+                    sizes="(max-width: 768px) 85vw, 400px"
+                    className="object-contain p-3"
+                    onLoad={() => ScrollTrigger.refresh()}
+                  />
+                </div>
+              </div>
+
+              <h3 className="font-display text-2xl sm:text-3xl text-white mb-3">
+                Terminal Hopping
+              </h3>
+              <p className="text-mist/80 font-body text-base leading-relaxed">
+                You visit 3 motor parks before finding the right company - and the bus already left.
+              </p>
+            </GradientBoldCard>
           </article>
         </div>
 
@@ -805,63 +812,70 @@ export function ProblemRoad() {
 
           <article
             ref={stop2CardRef}
-            className="ml-20 sm:ml-24 lg:ml-4 flex-1 lg:flex-none lg:w-full min-w-0 max-w-md rounded-3xl bg-dark-surface/95 border border-emerald/25 p-6 sm:p-8 shadow-xl"
+            className="ml-20 sm:ml-24 lg:ml-4 flex-1 lg:flex-none lg:w-full min-w-0 max-w-md flex"
           >
-            <div className="flex items-center justify-between gap-2 mb-4">
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald">
-                Stop 02
-              </span>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-lime">
-                Price Jump
-              </span>
-            </div>
+            <GradientBoldCard
+              accent="mist"
+              orbStyle={{ animationDelay: '-2s' }}
+              className="w-full !rounded-3xl shadow-xl"
+              innerClassName="p-6 sm:p-8 !rounded-[22px]"
+            >
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald">
+                  Stop 02
+                </span>
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-lime">
+                  Price Jump
+                </span>
+              </div>
 
-            {/* Roadside price board */}
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-forest/75 border border-white/10 px-4 py-3 mb-4 font-mono">
-              <div className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-wider text-mist/50">Listed Fare</span>
-                <span className="relative inline-block text-base font-semibold text-mist/70">
-                  &#8358;12,000
-                  <span
-                    ref={strikeLineRef}
-                    aria-hidden="true"
-                    className="absolute left-0 right-0 top-1/2 h-0.5 bg-lime -translate-y-1/2"
+              {/* Roadside price board */}
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-forest/75 border border-white/10 px-4 py-3 mb-4 font-mono">
+                <div className="flex flex-col">
+                  <span className="text-[10px] uppercase tracking-wider text-mist/50">Listed Fare</span>
+                  <span className="relative inline-block text-base font-semibold text-mist/70">
+                    &#8358;12,000
+                    <span
+                      ref={strikeLineRef}
+                      aria-hidden="true"
+                      className="absolute left-0 right-0 top-1/2 h-0.5 bg-lime -translate-y-1/2"
+                    />
+                  </span>
+                </div>
+                <span className="text-mist/40 text-sm">-&gt;</span>
+                <div className="flex flex-col text-right">
+                  <span className="text-[10px] uppercase tracking-wider text-lime/85">At The Park</span>
+                  <span ref={stop2PriceRef} className="text-xl font-extrabold text-lime tabular-nums">
+                    &#8358;22,000
+                  </span>
+                </div>
+              </div>
+
+              <div className="relative w-full aspect-[4/3] mb-5 overflow-hidden rounded-2xl bg-forest/70 border border-white/10">
+                <div
+                  ref={(el) => {
+                    caseImageRefs.current[1] = el;
+                  }}
+                  className="relative w-full h-full"
+                >
+                  <Image
+                    src="/case2.png"
+                    alt="Person shocked by price change on phone"
+                    fill
+                    sizes="(max-width: 768px) 85vw, 400px"
+                    className="object-contain p-3"
+                    onLoad={() => ScrollTrigger.refresh()}
                   />
-                </span>
+                </div>
               </div>
-              <span className="text-mist/40 text-sm">-&gt;</span>
-              <div className="flex flex-col text-right">
-                <span className="text-[10px] uppercase tracking-wider text-lime/85">At The Park</span>
-                <span ref={stop2PriceRef} className="text-xl font-extrabold text-lime tabular-nums">
-                  &#8358;22,000
-                </span>
-              </div>
-            </div>
 
-            <div className="relative w-full aspect-[4/3] mb-5 overflow-hidden rounded-2xl bg-forest/70 border border-white/10">
-              <div
-                ref={(el) => {
-                  caseImageRefs.current[1] = el;
-                }}
-                className="relative w-full h-full"
-              >
-                <Image
-                  src="/case2.png"
-                  alt="Person shocked by price change on phone"
-                  fill
-                  sizes="(max-width: 768px) 85vw, 400px"
-                  className="object-contain p-3"
-                  onLoad={() => ScrollTrigger.refresh()}
-                />
-              </div>
-            </div>
-
-            <h3 className="font-display text-2xl sm:text-3xl text-white mb-3">
-              Price Surprises
-            </h3>
-            <p className="text-mist/80 font-body text-base leading-relaxed">
-              The website says &#8358;12,000. You arrive and they charge &#8358;22,000. No explanation.
-            </p>
+              <h3 className="font-display text-2xl sm:text-3xl text-white mb-3">
+                Price Surprises
+              </h3>
+              <p className="text-mist/80 font-body text-base leading-relaxed">
+                The website says &#8358;12,000. You arrive and they charge &#8358;22,000. No explanation.
+              </p>
+            </GradientBoldCard>
           </article>
         </div>
 
@@ -883,66 +897,73 @@ export function ProblemRoad() {
 
           <article
             ref={stop3CardRef}
-            className="relative z-20 ml-20 sm:ml-24 lg:ml-0 lg:mr-4 flex-1 lg:flex-none lg:w-full min-w-0 max-w-md rounded-3xl bg-dark-surface/95 border border-emerald/25 p-6 sm:p-8 shadow-xl"
+            className="relative z-20 ml-20 sm:ml-24 lg:ml-0 lg:mr-4 flex-1 lg:flex-none lg:w-full min-w-0 max-w-md flex"
           >
-            <div className="flex items-center justify-between gap-2 mb-4">
-              <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald">
-                Stop 03
-              </span>
-              <div className="flex items-center gap-1.5">
-                {[0, 1, 2].map((q) => (
-                  <span
-                    key={q}
-                    ref={(el) => {
-                      questionSignRefs.current[q] = el;
-                    }}
-                    className="w-6 h-6 rounded-md bg-forest/80 border border-white/15 font-mono text-xs font-bold text-mist/75 flex items-center justify-center"
-                  >
-                    ?
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Unresolved blurred schedule lines */}
-            <div
-              aria-hidden="true"
-              className="rounded-2xl bg-forest/65 border border-white/10 px-4 py-3 mb-4 space-y-2"
+            <GradientBoldCard
+              accent="emerald"
+              orbStyle={{ animationDelay: '-4s' }}
+              className="w-full !rounded-3xl shadow-xl"
+              innerClassName="p-6 sm:p-8 !rounded-[22px]"
             >
-              <div className="flex items-center justify-between text-xs font-mono text-mist/60 blur-[3px] select-none">
-                <span>Lagos -&gt; Abuja Express</span>
-                <span>06:30 AM</span>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="font-mono text-xs font-bold uppercase tracking-widest text-emerald">
+                  Stop 03
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {[0, 1, 2].map((q) => (
+                    <span
+                      key={q}
+                      ref={(el) => {
+                        questionSignRefs.current[q] = el;
+                      }}
+                      className="w-6 h-6 rounded-md bg-forest/80 border border-white/15 font-mono text-xs font-bold text-mist/75 flex items-center justify-center"
+                    >
+                      ?
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="flex items-center justify-between text-xs font-mono text-mist/50 blur-[3px] select-none">
-                <span>Verified Departure</span>
-                <span>&#8358;??,???</span>
-              </div>
-            </div>
 
-            <div className="relative w-full aspect-[4/3] mb-5 overflow-hidden rounded-2xl bg-forest/70 border border-white/10">
+              {/* Unresolved blurred schedule lines */}
               <div
-                ref={(el) => {
-                  caseImageRefs.current[2] = el;
-                }}
-                className="relative w-full h-full"
+                aria-hidden="true"
+                className="rounded-2xl bg-forest/65 border border-white/10 px-4 py-3 mb-4 space-y-2"
               >
-                <Image
-                  src="/case3.png"
-                  alt="Person confused with no bus information"
-                  fill
-                  sizes="(max-width: 768px) 85vw, 400px"
-                  className="object-contain p-3"
-                  onLoad={() => ScrollTrigger.refresh()}
-                />
+                <div className="flex items-center justify-between text-xs font-mono text-mist/60 blur-[3px] select-none">
+                  <span>Lagos -&gt; Abuja Express</span>
+                  <span>06:30 AM</span>
+                </div>
+                <div className="flex items-center justify-between text-xs font-mono text-mist/50 blur-[3px] select-none">
+                  <span>Verified Departure</span>
+                  <span>&#8358;??,???</span>
+                </div>
               </div>
-            </div>
 
-            <h3 className="font-display text-2xl sm:text-3xl text-white mb-3">
-              Zero Information
-            </h3>
-            <p className="text-mist/80 font-body text-base leading-relaxed">
-              Nobody knows which company is going where, when, or what they charge.
-            </p>
+              <div className="relative w-full aspect-[4/3] mb-5 overflow-hidden rounded-2xl bg-forest/70 border border-white/10">
+                <div
+                  ref={(el) => {
+                    caseImageRefs.current[2] = el;
+                  }}
+                  className="relative w-full h-full"
+                >
+                  <Image
+                    src="/case3.png"
+                    alt="Person confused with no bus information"
+                    fill
+                    sizes="(max-width: 768px) 85vw, 400px"
+                    className="object-contain p-3"
+                    onLoad={() => ScrollTrigger.refresh()}
+                  />
+                </div>
+              </div>
+
+              <h3 className="font-display text-2xl sm:text-3xl text-white mb-3">
+                Zero Information
+              </h3>
+              <p className="text-mist/80 font-body text-base leading-relaxed">
+                Nobody knows which company is going where, when, or what they charge.
+              </p>
+            </GradientBoldCard>
           </article>
         </div>
       </div>

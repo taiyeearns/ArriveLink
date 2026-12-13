@@ -1,60 +1,64 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useTheme } from 'next-themes';
 import { Logo } from '@/components/ui/logo';
 import { createClient } from '@/lib/supabase/client';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { BackButton } from '@/components/ui/back-button';
 import { PasswordChangeModal } from './dashboard/password-change-modal';
+import { MeniscusTabBar, type MeniscusItem } from '@/components/ui/meniscus-liquid-tab-bar';
 
 const sidebarItems = [
   {
     label: 'Dashboard',
     href: '/dashboard',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-      </svg>
+    accent: '#2ECC71',
+    iconPaths: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
     ),
   },
   {
     label: 'Routes',
     href: '/dashboard/routes',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-      </svg>
+    accent: '#7FE88A',
+    iconPaths: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
     ),
   },
   {
     label: 'Bookings',
     href: '/dashboard/bookings',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-      </svg>
+    accent: '#2ECC71',
+    iconPaths: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
     ),
   },
   {
     label: 'Wallet',
     href: '/dashboard/wallet',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-      </svg>
+    accent: '#7FE88A',
+    iconPaths: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
     ),
   },
   {
     label: 'Support',
     href: '/dashboard/support',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
-      </svg>
+    accent: '#2ECC71',
+    iconPaths: (
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
     ),
   },
 ];
+
+const meniscusItems: MeniscusItem[] = sidebarItems.map((item) => ({
+  label: item.label,
+  accent: item.accent,
+  icon: item.iconPaths,
+}));
 
 export default function OperatorLayout({
   children,
@@ -62,6 +66,24 @@ export default function OperatorLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setMounted(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
+  const activeTabIndex = Math.max(
+    0,
+    sidebarItems.findIndex((item) =>
+      item.href === '/dashboard'
+        ? pathname === item.href
+        : pathname === item.href || pathname.startsWith(item.href + '/')
+    )
+  );
+  const navTheme = mounted && resolvedTheme === 'dark' ? 'dark' : 'light';
 
   async function handleLogout() {
     const supabase = createClient();
@@ -98,7 +120,9 @@ export default function OperatorLayout({
                     }
                   `}
                 >
-                  {item.icon}
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    {item.iconPaths}
+                  </svg>
                   {item.label}
                 </Link>
               );
@@ -141,27 +165,25 @@ export default function OperatorLayout({
         </div>
       </div>
 
-      {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-dark-surface border-t border-mist dark:border-white/5">
-        <div className="flex items-center justify-around h-14">
-          {sidebarItems.map((item) => {
-            const isActive = item.href === '/dashboard' 
-              ? pathname === item.href 
-              : pathname === item.href || pathname.startsWith(item.href + '/');
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`
-                  flex flex-col items-center gap-0.5 px-2 py-1.5
-                  ${isActive ? 'text-foreground' : 'text-foreground/40 dark:text-foreground/40'}
-                `}
-              >
-                {item.icon}
-                <span className="text-[9px] font-medium font-body">{item.label}</span>
-              </Link>
-            );
-          })}
+      {/* Mobile bottom nav (Meniscus liquid dock) */}
+      <nav
+        aria-label="Operator navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-4 pointer-events-none flex justify-center"
+      >
+        <div className="w-full max-w-[460px] pointer-events-auto">
+          <MeniscusTabBar
+            items={meniscusItems}
+            value={activeTabIndex}
+            onChange={(idx) => {
+              const target = sidebarItems[idx];
+              if (target && target.href !== pathname) {
+                router.push(target.href);
+              }
+            }}
+            theme={navTheme}
+            height={70}
+            ariaLabel="Operator navigation"
+          />
         </div>
       </nav>
 
@@ -169,7 +191,7 @@ export default function OperatorLayout({
       <PasswordChangeModal />
 
       {/* Main content */}
-      <main className="flex-1 md:ml-60 pt-14 md:pt-0 pb-16 md:pb-0">
+      <main className="flex-1 md:ml-60 pt-14 md:pt-0 pb-28 md:pb-0">
         <div className="p-4 md:p-8 max-w-5xl">
           <div className="hidden md:block mb-4">
             <BackButton fallbackHref="/dashboard" hideOnPaths={['/dashboard']} />

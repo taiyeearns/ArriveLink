@@ -28,10 +28,11 @@ function StateSelect({ name, label, value, onChange }: {
   );
 }
 
-function CitySelect({ name, label, state, value, onChange }: {
+function CitySelect({ name, label, state, value, onChange, locationsMap }: {
   name: string; label: string; state: string; value: string; onChange: (v: string) => void;
+  locationsMap?: Record<string, string[]>;
 }) {
-  const cities = getCitiesForState(state);
+  const cities = getCitiesForState(state, locationsMap);
   return (
     <div className="flex flex-col gap-1">
       <label className="font-body text-xs font-semibold text-foreground/50 uppercase tracking-wider">{label}</label>
@@ -52,7 +53,7 @@ function CitySelect({ name, label, state, value, onChange }: {
   );
 }
 
-export function CreateRouteForm() {
+export function CreateRouteForm({ locationsMap }: { locationsMap?: Record<string, string[]> }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -98,11 +99,11 @@ export function CreateRouteForm() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <StateSelect name="origin_state" label="From State"    value={originState} onChange={(v) => { setOriginState(v); setOriginCity(''); }} />
-            <CitySelect  name="origin_city"  label="From City"     state={originState} value={originCity}  onChange={setOriginCity} />
+            <CitySelect  name="origin_city"  label="From City"     state={originState} value={originCity}  onChange={setOriginCity} locationsMap={locationsMap} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <StateSelect name="destination_state" label="To State" value={destState}   onChange={(v) => { setDestState(v); setDestCity(''); }} />
-            <CitySelect  name="destination_city"  label="To City"  state={destState}   value={destCity}    onChange={setDestCity} />
+            <CitySelect  name="destination_city"  label="To City"  state={destState}   value={destCity}    onChange={setDestCity} locationsMap={locationsMap} />
           </div>
 
           {error && (

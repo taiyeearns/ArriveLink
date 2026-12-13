@@ -28,11 +28,12 @@ interface EditRouteModalProps {
     };
   };
   generalRoutes?: GeneralRouteOption[];
+  locationsMap?: Record<string, string[]>;
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function EditRouteModal({ route, generalRoutes = [], isOpen, onClose }: EditRouteModalProps) {
+export function EditRouteModal({ route, generalRoutes = [], locationsMap, isOpen, onClose }: EditRouteModalProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -105,6 +106,7 @@ export function EditRouteModal({ route, generalRoutes = [], isOpen, onClose }: E
             <form key={route.id} onSubmit={handleSubmit} className="space-y-4">
               <VehicleRouteFields
                 generalRoutes={generalRoutes}
+                locationsMap={locationsMap}
                 disabled={hasBookings || checkingBookings}
                 defaultValues={{
                   originState: route.general_route.origin_state,

@@ -7,7 +7,9 @@ import { PartnerCarousel } from './partner-carousel';
 import { HowItWorksCards } from './how-it-works-cards';
 import { ProblemRoad } from './problem-road';
 import { LandingThemeGuard } from './landing-theme-guard';
+import { GradientBoldCard } from '@/components/ui/gradient-bold-card';
 import { getPartnerOperators } from '@/app/operators/[id]/actions';
+import { getMergedLocationsMap } from '@/lib/locations';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +20,10 @@ export const metadata = {
 };
 
 export default async function LandingPage() {
-  const operators = await getPartnerOperators();
+  const [operators, locationsMap] = await Promise.all([
+    getPartnerOperators(),
+    getMergedLocationsMap(),
+  ]);
 
   return (
     <div data-landing-light className="flex flex-col bg-white text-forest [color-scheme:light]">
@@ -64,7 +69,7 @@ export default async function LandingPage() {
 
             {/* Search form card */}
             <div id="hero-search" className="relative scroll-mt-32 bg-white/98 backdrop-blur border border-white/30 rounded-[28px] p-7 sm:p-10 shadow-2xl text-left max-w-4xl mx-auto" style={{ zIndex: 20, isolation: 'isolate' }}>
-              <SearchForm forceLight landingScale />
+              <SearchForm forceLight landingScale locationsMap={locationsMap} />
             </div>
           </div>
         </section>
@@ -93,7 +98,7 @@ export default async function LandingPage() {
           <div className="w-full max-w-6xl mx-auto text-center mb-16">
             <p className="text-emerald text-base uppercase tracking-widest font-semibold font-body mb-4">Our Transport Partners</p>
             <h2 className="font-display font-semibold tracking-[-0.03em] text-[2.75rem] sm:text-[3.5rem] lg:text-[4.5rem] text-forest leading-[1.06]">
-              Trusted carriers.<br />One platform.
+              Trusted Operator.<br />One platform.
             </h2>
           </div>
 
@@ -168,7 +173,7 @@ export default async function LandingPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* For Travelers */}
-              <div className="bg-white/5 border border-white/10 rounded-[28px] p-8 sm:p-10 lg:p-12 flex flex-col hover:border-emerald/40 transition-all duration-300 group">
+              <GradientBoldCard accent="emerald">
                 <div className="w-16 h-16 rounded-2xl bg-emerald/20 flex items-center justify-center mb-8 group-hover:bg-emerald/30 transition-colors">
                   <svg className="w-8 h-8 text-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -196,10 +201,10 @@ export default async function LandingPage() {
                     Search Buses
                   </Link>
                 </div>
-              </div>
+              </GradientBoldCard>
 
               {/* For Operators */}
-              <div className="bg-white/5 border border-white/10 rounded-[28px] p-8 sm:p-10 lg:p-12 flex flex-col hover:border-white/30 transition-all duration-300 group">
+              <GradientBoldCard accent="mist">
                 <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center mb-8 group-hover:bg-white/15 transition-colors">
                   <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
@@ -227,7 +232,7 @@ export default async function LandingPage() {
                     Contact Us
                   </Link>
                 </div>
-              </div>
+              </GradientBoldCard>
             </div>
 
             {/* Stats row */}

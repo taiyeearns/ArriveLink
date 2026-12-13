@@ -1,4 +1,6 @@
+import type { ComponentProps } from 'react';
 import { getMyRoutes, getGeneralRoutesForSelect } from './actions';
+import { getMergedLocationsMap } from '@/lib/locations';
 import { Card, CardContent } from '@/components/ui/card';
 import { CreateRouteButton } from './create-route-button';
 import { RouteCard } from './route-card';
@@ -6,12 +8,15 @@ import { RouteCard } from './route-card';
 export const dynamic = 'force-dynamic';
 
 export default async function OperatorRoutesPage() {
-  const [routes, generalRoutes] = await Promise.all([
+  const [routes, generalRoutes, locationsMap] = await Promise.all([
     getMyRoutes(),
     getGeneralRoutesForSelect(),
+    getMergedLocationsMap(),
   ]);
 
-  const activeCount = routes.filter((r: any) => r.active).length;
+  type OperatorRouteItem = ComponentProps<typeof RouteCard>['route'] & { active: boolean };
+  const typedRoutes = routes as OperatorRouteItem[];
+  const activeCount = typedRoutes.filter((r) => r.active).length;
 
   return (
     <div className="space-y-6">
@@ -20,14 +25,14 @@ export default async function OperatorRoutesPage() {
           <p className="font-label text-foreground/40 mb-1">Vehicle Management</p>
           <h1 className="font-display text-2xl font-bold text-foreground">Your Vehicles</h1>
           <p className="text-sm text-foreground/50 font-body mt-1">
-            {routes.length} vehicle{routes.length !== 1 ? 's' : ''}
-            {activeCount < routes.length && `, ${activeCount} active`}
+            {typedRoutes.length} vehicle{typedRoutes.length !== 1 ? 's' : ''}
+            {activeCount < typedRoutes.length && `, ${activeCount} active`}
           </p>
         </div>
-        <CreateRouteButton generalRoutes={generalRoutes} />
+        <CreateRouteButton generalRoutes={generalRoutes} locationsMap={locationsMap} />
       </div>
 
-      {routes.length === 0 ? (
+      {typedRoutes.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
             <div className="w-14 h-14 rounded-2xl bg-mist dark:bg-pine/20 flex items-center justify-center mx-auto mb-4">
@@ -39,13 +44,13 @@ export default async function OperatorRoutesPage() {
             <p className="text-sm text-foreground/50 font-body mb-4">
               Add your first vehicle so travelers can find and book your services.
             </p>
-            <CreateRouteButton generalRoutes={generalRoutes} />
+            <CreateRouteButton generalRoutes={generalRoutes} locationsMap={locationsMap} />
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-3">
-          {routes.map((route: any) => (
-            <RouteCard key={route.id} route={route} generalRoutes={generalRoutes} />
+          {typedRoutes.map((route) => (
+            <RouteCard key={route.id} route={route} generalRoutes={generalRoutes} locationsMap={locationsMap} />
           ))}
         </div>
       )}

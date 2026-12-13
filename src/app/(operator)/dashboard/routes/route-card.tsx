@@ -37,6 +37,7 @@ interface RouteCardProps {
     };
   };
   generalRoutes?: GeneralRouteOption[];
+  locationsMap?: Record<string, string[]>;
 }
 
 const TRIP_STATUS_CONFIG: Record<string, { label: string; variant: 'live' | 'muted' | 'verified' | 'location' }> = {
@@ -45,7 +46,7 @@ const TRIP_STATUS_CONFIG: Record<string, { label: string; variant: 'live' | 'mut
   completed: { label: 'Trip Complete', variant: 'verified' },
 };
 
-export function RouteCard({ route, generalRoutes = [] }: RouteCardProps) {
+export function RouteCard({ route, generalRoutes = [], locationsMap }: RouteCardProps) {
   const [loading, setLoading] = useState('');
   const [duplicateOpen, setDuplicateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -239,6 +240,7 @@ export function RouteCard({ route, generalRoutes = [] }: RouteCardProps) {
       <EditRouteModal
         route={route}
         generalRoutes={generalRoutes}
+        locationsMap={locationsMap}
         isOpen={editOpen}
         onClose={() => setEditOpen(false)}
       />

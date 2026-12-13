@@ -658,6 +658,7 @@ function Label({
 export function SearchForm({
   forceLight = false,
   landingScale = false,
+  locationsMap,
   defaultFromState = '',
   defaultFromCity = '',
   defaultToState = '',
@@ -667,6 +668,7 @@ export function SearchForm({
 }: {
   forceLight?: boolean;
   landingScale?: boolean;
+  locationsMap?: Record<string, string[]>;
   defaultFromState?: string; defaultFromCity?: string;
   defaultToState?: string; defaultToCity?: string;
   defaultDate?: string; defaultTimeOfDay?: string;
@@ -690,8 +692,8 @@ export function SearchForm({
     setToCity('');
   }
 
-  const fromCities = getCitiesForState(fromState);
-  const toCities = getCitiesForState(toState);
+  const fromCities = getCitiesForState(fromState, locationsMap);
+  const toCities = getCitiesForState(toState, locationsMap);
   const isDateValid = Boolean(date && date >= MIN_BOOKING_DATE);
   const completedSteps = [
     Boolean(fromState),
