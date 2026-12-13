@@ -1,10 +1,13 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useTheme } from 'next-themes';
 import { createClient } from '@/lib/supabase/client';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { BackButton } from '@/components/ui/back-button';
+import { MeniscusTabBar, type MeniscusItem } from '@/components/ui/meniscus-liquid-tab-bar';
 
 const sidebarItems = [
   {
@@ -100,12 +103,43 @@ const sidebarItems = [
   },
 ];
 
+const mobileBottomItems = [
+  { ...sidebarItems[0], accent: '#2ECC71' },
+  { ...sidebarItems[1], accent: '#7FE88A' },
+  { ...sidebarItems[2], accent: '#2ECC71' },
+  { ...sidebarItems[3], accent: '#7FE88A' },
+];
+
+const adminMeniscusItems: MeniscusItem[] = mobileBottomItems.map((item) => ({
+  label: item.label,
+  accent: item.accent,
+  icon: (item.icon as React.ReactElement<{ children?: React.ReactNode }>).props.children,
+}));
+
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => setMounted(true));
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const activeMobileTab = Math.max(
+    0,
+    mobileBottomItems.findIndex((item) =>
+      item.href === '/admin'
+        ? pathname === '/admin'
+        : pathname.startsWith(item.href)
+    )
+  );
+  const navTheme = mounted && resolvedTheme === 'dark' ? 'dark' : 'light';
 
   async function handleLogout() {
     const supabase = createClient();
@@ -205,33 +239,30 @@ export default function AdminLayout({
         </div>
       </div>
 
-      {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-dark-surface border-t border-mist dark:border-white/5">
-        <div className="flex items-center justify-around h-14">
-          {sidebarItems.slice(0, 4).map((item) => {
-            const isActive =
-              item.href === '/admin'
-                ? pathname === '/admin'
-                : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`
-                  flex flex-col items-center gap-0.5 px-2 py-1.5
-                  ${isActive ? 'text-foreground' : 'text-foreground/40 dark:text-foreground/40'}
-                `}
-              >
-                {item.icon}
-                <span className="text-[9px] font-medium font-body">{item.label}</span>
-              </Link>
-            );
-          })}
+      {/* Mobile bottom nav (Meniscus liquid dock) */}
+      <nav
+        aria-label="Admin navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-4 pointer-events-none flex justify-center"
+      >
+        <div className="w-full max-w-[460px] pointer-events-auto">
+          <MeniscusTabBar
+            items={adminMeniscusItems}
+            value={activeMobileTab}
+            onChange={(idx) => {
+              const target = mobileBottomItems[idx];
+              if (target && target.href !== pathname) {
+                router.push(target.href);
+              }
+            }}
+            theme={navTheme}
+            height={70}
+            ariaLabel="Admin navigation"
+          />
         </div>
       </nav>
 
       {/* Main content */}
-      <main className="flex-1 md:ml-64 pt-14 md:pt-0 pb-16 md:pb-0">
+      <main className="flex-1 md:ml-64 pt-14 md:pt-0 pb-28 md:pb-0">
         <div className="p-4 md:p-8 max-w-6xl">
           <div className="hidden md:block mb-4">
             <BackButton fallbackHref="/admin" hideOnPaths={['/admin']} />
