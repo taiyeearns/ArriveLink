@@ -98,7 +98,7 @@ export default async function LandingPage() {
           <div className="w-full max-w-6xl mx-auto text-center mb-16">
             <p className="text-emerald text-base uppercase tracking-widest font-semibold font-body mb-4">Our Transport Partners</p>
             <h2 className="font-display font-semibold tracking-[-0.03em] text-[2.75rem] sm:text-[3.5rem] lg:text-[4.5rem] text-forest leading-[1.06]">
-              Trusted Operator.<br />One platform.
+              Trusted Operators.<br />One platform.
             </h2>
           </div>
 
