@@ -2,6 +2,7 @@ import { getAdminBookings } from '../settlement/actions';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ReservationCountdown } from '@/components/ui/reservation-countdown';
+import { getServerNowMs } from '@/lib/server-time';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,7 @@ const STATUS_CONFIG: Record<string, { label: string; variant: 'live' | 'muted' |
 
 export default async function AdminBookingsPage() {
   const bookings = await getAdminBookings();
+  const serverNowMs = getServerNowMs();
 
   const stats = {
     total: bookings.length,
@@ -119,6 +121,7 @@ export default async function AdminBookingsPage() {
                     {booking.status === 'RESERVED' && booking.payment_expires_at && (
                       <ReservationCountdown
                         expiresAt={booking.payment_expires_at}
+                        serverNowMs={serverNowMs}
                         variant="inline"
                         prefixText="Expires in"
                       />

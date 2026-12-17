@@ -1,43 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-
-let currentNow = 0;
-const listeners = new Set<() => void>();
-let intervalId: ReturnType<typeof setInterval> | null = null;
-
-function startClockIfNeeded() {
-  if (typeof window === 'undefined' || intervalId !== null) return;
-  currentNow = Date.now();
-  intervalId = setInterval(() => {
-    currentNow = Date.now();
-    listeners.forEach((cb) => cb());
-  }, 1000);
-}
-
-function subscribeClock(listener: () => void) {
-  listeners.add(listener);
-  startClockIfNeeded();
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0 && intervalId !== null) {
-      clearInterval(intervalId);
-      intervalId = null;
-    }
-  };
-}
-
-function getClientNow() {
-  if (typeof window !== 'undefined' && currentNow === 0) {
-    currentNow = Date.now();
-  }
-  return currentNow;
-}
-
-function getServerNow() {
-  return 0;
-}
+import { useEffectiveNow } from '@/lib/server-clock';
 
 function formatCountdown(ms: number): string {
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
@@ -48,6 +13,7 @@ function formatCountdown(ms: number): string {
 
 interface ReservationCountdownProps {
   expiresAt: string;
+  serverNowMs?: number;
   variant?: 'banner' | 'inline';
   prefixText?: string;
   onExpired?: () => void;
@@ -55,12 +21,13 @@ interface ReservationCountdownProps {
 
 export function ReservationCountdown({
   expiresAt,
+  serverNowMs,
   variant = 'inline',
   prefixText,
   onExpired,
 }: ReservationCountdownProps) {
   const router = useRouter();
-  const now = useSyncExternalStore(subscribeClock, getClientNow, getServerNow);
+  const now = useEffectiveNow(serverNowMs);
   const expiredHandledRef = useRef(false);
 
   const deadlineMs = new Date(expiresAt).getTime();

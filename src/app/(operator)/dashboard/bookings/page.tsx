@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BookingActions } from './booking-actions';
 import { ReservationCountdown } from '@/components/ui/reservation-countdown';
+import { getServerNowMs } from '@/lib/server-time';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,7 @@ const STATUS_CONFIG: Record<string, { label: string; variant: 'live' | 'muted' |
 
 export default async function OperatorBookingsPage() {
   const bookings = await getOperatorBookings();
+  const serverNowMs = getServerNowMs();
 
   const activeCount = (bookings as Array<{ status: string }>).filter((b) =>
     ['RESERVED', 'PAID', 'TICKET_ISSUED'].includes(b.status)
@@ -104,6 +106,7 @@ export default async function OperatorBookingsPage() {
                         <div>
                           <ReservationCountdown
                             expiresAt={expiresIso}
+                            serverNowMs={serverNowMs}
                             variant="inline"
                             prefixText="Expires in"
                           />

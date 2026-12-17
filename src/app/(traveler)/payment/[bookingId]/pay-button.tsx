@@ -1,32 +1,22 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { initializePayment } from '../actions';
+import { useEffectiveNow } from '@/lib/server-clock';
 
 interface PayButtonProps {
   bookingId: string;
   amount: number;
   expiresAt?: string | null;
+  serverNowMs?: number;
 }
 
-export function PayButton({ bookingId, amount, expiresAt }: PayButtonProps) {
+export function PayButton({ bookingId, amount, expiresAt, serverNowMs }: PayButtonProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [expired, setExpired] = useState(() =>
-    expiresAt ? new Date(expiresAt).getTime() <= Date.now() : false
-  );
-
-  useEffect(() => {
-    if (!expiresAt) return;
-    const msLeft = new Date(expiresAt).getTime() - Date.now();
-    if (msLeft <= 0) return;
-
-    const timer = setTimeout(() => {
-      setExpired(true);
-    }, msLeft);
-    return () => clearTimeout(timer);
-  }, [expiresAt]);
+  const now = useEffectiveNow(serverNowMs);
+  const expired = Boolean(expiresAt && now > 0 && new Date(expiresAt).getTime() <= now);
 
   async function handlePay() {
     if (expired) return;

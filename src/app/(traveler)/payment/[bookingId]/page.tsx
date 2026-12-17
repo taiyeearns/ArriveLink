@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { PayButton } from './pay-button';
 import { ReservationCountdown } from '@/components/ui/reservation-countdown';
 import { calcConvenienceFee } from '@/lib/constants';
+import { getServerNowMs } from '@/lib/server-time';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,6 +74,7 @@ export default async function PaymentPage({ params }: Props) {
 
   // Payment deadline (10-minute reservation window, no grace period)
   const deadlineIso = booking.payment_expires_at as string | null;
+  const serverNowMs = getServerNowMs();
 
   return (
     <div className="space-y-5">
@@ -86,7 +88,7 @@ export default async function PaymentPage({ params }: Props) {
 
       {/* Live 10-minute countdown */}
       {deadlineIso && booking.status === 'RESERVED' && (
-        <ReservationCountdown expiresAt={deadlineIso} variant="banner" />
+        <ReservationCountdown expiresAt={deadlineIso} serverNowMs={serverNowMs} variant="banner" />
       )}
 
       {/* Trip summary */}
@@ -151,6 +153,7 @@ export default async function PaymentPage({ params }: Props) {
             bookingId={bookingId}
             amount={totalAmount}
             expiresAt={deadlineIso}
+            serverNowMs={serverNowMs}
           />
         </CardContent>
       </Card>

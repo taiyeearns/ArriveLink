@@ -6,6 +6,7 @@ import { CancelButton } from './cancel-button';
 import { DisputeButton } from './dispute-button';
 import { RateButton } from './rate-button';
 import { ReservationCountdown } from '@/components/ui/reservation-countdown';
+import { getServerNowMs } from '@/lib/server-time';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +27,7 @@ const STATUS_CONFIG: Record<string, { label: string; variant: 'live' | 'muted' |
 
 export default async function HistoryPage() {
   const bookings = await getMyBookings();
+  const serverNowMs = getServerNowMs();
 
   return (
     <div className="space-y-5">
@@ -106,6 +108,7 @@ export default async function HistoryPage() {
                     <div className="mb-2 p-2.5 rounded-lg bg-emerald/10 border border-emerald/30 dark:border-mist/20">
                       <ReservationCountdown
                         expiresAt={expiresIso}
+                        serverNowMs={serverNowMs}
                         variant="inline"
                         prefixText="Time left to pay:"
                       />
